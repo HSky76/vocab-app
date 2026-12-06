@@ -3,12 +3,12 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>VocabMaster - 스마트 영어·일본어 단어 암기장</title>
+  <title>VocabMaster Pro - 스마트 영어·일본어 단어 암기장</title>
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- SheetJS (엑셀 .xlsx 다중 시트 읽기/생성 라이브러리) -->
   <script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js"></script>
-  <!-- Pretendard & Noto Sans KR / JP 폰트 -->
+  <!-- Pretendard & Noto Sans JP 폰트 -->
   <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
   <script>
@@ -47,7 +47,10 @@
           V
         </div>
         <div>
-          <h1 class="font-bold text-base sm:text-lg leading-tight tracking-tight">VocabMaster</h1>
+          <div class="flex items-center gap-1.5">
+            <h1 class="font-bold text-base sm:text-lg leading-tight tracking-tight">VocabMaster</h1>
+            <span class="px-1.5 py-0.5 text-[10px] font-extrabold rounded bg-indigo-100 text-indigo-700 dark:bg-indigo-900/60 dark:text-indigo-300">PRO</span>
+          </div>
           <div id="syncStatusBadge" class="text-[11px] text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
             <span class="w-2 h-2 rounded-full bg-amber-400 inline-block"></span>
             <span>엑셀 데이터 확인 중...</span>
@@ -57,10 +60,10 @@
 
       <!-- 우측 빠른 도구 -->
       <div class="flex items-center gap-1.5 sm:gap-2">
-        <button onclick="openModal('excelModal')" class="px-3 py-2 text-xs sm:text-sm font-semibold rounded-xl bg-emerald-50 text-emerald-700 hover:bg-emerald-100 dark:bg-emerald-900/40 dark:text-emerald-300 transition flex items-center gap-1.5">
-          <span>📊 엑셀(words.xlsx)</span>
+        <button onclick="openModal('excelModal')" class="px-3 py-2 text-xs sm:text-sm font-semibold rounded-xl bg-emerald-50 text-emerald-700 hover:bg-emerald-100 dark:bg-emerald-900/40 dark:text-emerald-300 transition flex items-center gap-1">
+          <span>📊 엑셀 연동</span>
         </button>
-        <button onclick="openModal('postponeModal')" class="px-3 py-2 text-xs sm:text-sm font-semibold rounded-xl bg-amber-50 text-amber-700 hover:bg-amber-100 dark:bg-amber-900/40 dark:text-amber-300 transition flex items-center gap-1.5" title="학습 못 한 날 전체 복습 일정 미루기">
+        <button onclick="openModal('postponeModal')" class="px-3 py-2 text-xs sm:text-sm font-semibold rounded-xl bg-amber-50 text-amber-700 hover:bg-amber-100 dark:bg-amber-900/40 dark:text-amber-300 transition flex items-center gap-1" title="학습 못 한 날 전체 복습 일정 미루기">
           <span>⏳ 일정 미루기</span>
         </button>
         <button onclick="toggleDarkMode()" class="p-2 text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-700 rounded-xl transition" title="다크 모드 전환">
@@ -77,117 +80,119 @@
     <!-- 상단 탭 네비게이션 -->
     <nav class="grid grid-cols-4 gap-1.5 sm:gap-2 bg-slate-200/70 dark:bg-slate-800 p-1.5 rounded-2xl">
       <button onclick="switchTab('dashboard')" id="tab-dashboard" class="tab-btn py-2.5 px-2 rounded-xl text-xs sm:text-sm font-bold bg-white dark:bg-slate-700 text-indigo-600 dark:text-white shadow-sm transition flex items-center justify-center gap-1.5">
-        <span>📅</span><span>단원 대시보드</span>
+        <span>📚</span><span>단원 대시보드</span>
       </button>
       <button onclick="switchTab('study')" id="tab-study" class="tab-btn py-2.5 px-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 dark:text-slate-400 hover:text-slate-900 transition flex items-center justify-center gap-1.5">
-        <span>🎧</span><span>듣기 · 암기</span>
+        <span>🃏</span><span>암기 · 듣기</span>
       </button>
       <button onclick="switchTab('quiz')" id="tab-quiz" class="tab-btn py-2.5 px-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 dark:text-slate-400 hover:text-slate-900 transition flex items-center justify-center gap-1.5">
         <span>✍️</span><span>실전 테스트</span>
       </button>
       <button onclick="switchTab('settings')" id="tab-settings" class="tab-btn py-2.5 px-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 dark:text-slate-400 hover:text-slate-900 transition flex items-center justify-center gap-1.5">
-        <span>⚙️</span><span>복습 · 설정</span>
+        <span>⚙️</span><span>복습 주기 · 설정</span>
       </button>
     </nav>
 
     <!-- =================================================================== -->
-    <!-- [탭 1] 단원 대시보드 (에빙하우스 복습 현황 + 시트별 단원 선택) -->
+    <!-- [탭 1] 단원 대시보드 (2단계 자동 폴더 + 학습 시작/멈춤/종료 상태 제어) -->
     <!-- =================================================================== -->
-    <section id="view-dashboard" class="flex flex-col gap-5">
-      <!-- 오늘 복습할 단원 요약 배너 -->
+    <section id="view-dashboard" class="flex flex-col gap-4">
+      <!-- 에빙하우스 요약 배너 -->
       <div class="bg-gradient-to-r from-indigo-600 to-violet-600 text-white rounded-3xl p-5 sm:p-6 shadow-md flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div class="space-y-1">
           <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white/20 text-xs font-semibold">
-            <span>🧠 에빙하우스 망각곡선 복습 시스템</span>
+            <span>🧠 에빙하우스 망각곡선</span>
             <span id="activePresetLabel" class="underline">표준 주기</span>
           </div>
           <h2 id="dueSummaryTitle" class="text-xl sm:text-2xl font-bold mt-1">오늘 복습할 단원을 확인 중입니다...</h2>
-          <p id="dueSummarySub" class="text-xs sm:text-sm text-indigo-100">시트별로 정리된 단원을 선택해 듣기 학습이나 실전 테스트를 시작하세요.</p>
+          <p id="dueSummarySub" class="text-xs sm:text-sm text-indigo-100">시트 이름의 '-' 구분자로 1·2단계 폴더가 자동 분류됩니다.</p>
         </div>
         <div class="flex flex-wrap sm:flex-col gap-2 shrink-0">
-          <button onclick="openModal('postponeModal')" class="px-4 py-2.5 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs sm:text-sm font-semibold backdrop-blur transition text-center">
-            ⏳ 오늘 못 했어요 (일정 미루기)
+          <button id="dueStudyAllBtn" onclick="startDueUnitsQuiz()" class="hidden px-4 py-2.5 rounded-xl bg-white text-indigo-700 hover:bg-indigo-50 text-xs sm:text-sm font-bold shadow-sm transition text-center">
+            🔥 오늘 복습 단원 통합 테스트
+          </button>
+          <button onclick="openModal('postponeModal')" class="px-4 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-semibold backdrop-blur transition text-center">
+            ⏳ 학습 못 한 날 일정 미루기
           </button>
         </div>
       </div>
 
-      <!-- 단원 필터 바 -->
+      <!-- 상태 필터 & 폴더 접기/펼치기 바 -->
       <div class="flex flex-wrap items-center justify-between gap-2">
-        <div class="inline-flex rounded-xl bg-slate-200/70 dark:bg-slate-800 p-1">
-          <button onclick="setDashFilter('ALL')" data-dfilter="ALL" class="dfilter-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold bg-white dark:bg-slate-700 text-indigo-600 dark:text-white shadow-sm transition">전체 단원</button>
-          <button onclick="setDashFilter('DUE')" data-dfilter="DUE" class="dfilter-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-slate-600 dark:text-slate-400 transition">🔥 오늘 복습 (<span id="dueCountBadge">0</span>)</button>
-          <button onclick="setDashFilter('NEW')" data-dfilter="NEW" class="dfilter-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-slate-600 dark:text-slate-400 transition">미학습 단원</button>
+        <div class="flex flex-wrap gap-1 rounded-xl bg-slate-200/70 dark:bg-slate-800 p-1">
+          <button onclick="setDashFilter('ALL')" data-dfilter="ALL" class="dfilter-btn px-2.5 py-1.5 rounded-lg text-xs font-bold bg-white dark:bg-slate-700 text-indigo-600 dark:text-white shadow-sm transition">전체 (<span id="cnt-ALL">0</span>)</button>
+          <button onclick="setDashFilter('DUE')" data-dfilter="DUE" class="dfilter-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-400 transition">🔥 복습 필요 (<span id="cnt-DUE">0</span>)</button>
+          <button onclick="setDashFilter('ACTIVE')" data-dfilter="ACTIVE" class="dfilter-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-400 transition">▶ 학습 중 (<span id="cnt-ACTIVE">0</span>)</button>
+          <button onclick="setDashFilter('IDLE_PAUSED')" data-dfilter="IDLE_PAUSED" class="dfilter-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-400 transition">⏸ 대기/정지 (<span id="cnt-IDLE_PAUSED">0</span>)</button>
+          <button onclick="setDashFilter('COMPLETED')" data-dfilter="COMPLETED" class="dfilter-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-400 transition">⏹ 종료 (<span id="cnt-COMPLETED">0</span>)</button>
         </div>
-        <span class="text-xs text-slate-500 dark:text-slate-400">엑셀 시트 탭 = 단원 자동 분류</span>
+
+        <div class="flex items-center gap-1.5">
+          <button onclick="toggleAllFolders(true)" class="px-2.5 py-1.5 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-semibold hover:bg-slate-50 transition">📂 모두 펼치기</button>
+          <button onclick="toggleAllFolders(false)" class="px-2.5 py-1.5 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-semibold hover:bg-slate-50 transition">📁 모두 접기</button>
+        </div>
       </div>
 
-      <!-- 단원 카드 그리드 -->
-      <div id="unitCardsGrid" class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+      <!-- 2단계 폴더 아코디언 컨테이너 -->
+      <div id="folderHierarchyContainer" class="flex flex-col gap-3">
         <!-- JS로 렌더링 -->
       </div>
     </section>
 
     <!-- =================================================================== -->
-    <!-- [탭 2] 듣기 · 암기 카드 뷰 (단어 목록 연속 듣기 + 플래시카드) -->
+    <!-- [탭 2] 암기 · 듣기 뷰 (단원/폴더 선택 + 목록/플래시카드 + AI 심층 학습) -->
     <!-- =================================================================== -->
     <section id="view-study" class="hidden flex-col gap-4">
-      <!-- 상단 단원 & 모드 컨트롤 -->
+      <!-- 상단 범위 & 속도 컨트롤 -->
       <div class="bg-white dark:bg-slate-800 rounded-2xl p-4 shadow-sm border border-slate-200/80 dark:border-slate-700/80 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div class="flex flex-wrap items-center gap-2">
-          <select id="studyUnitSelect" onchange="onStudyUnitChange()" class="bg-slate-100 dark:bg-slate-700 font-bold text-sm rounded-xl px-3.5 py-2.5 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+          <select id="studyScopeSelect" onchange="onStudyScopeChange()" class="bg-slate-100 dark:bg-slate-700 font-bold text-xs sm:text-sm rounded-xl px-3 py-2.5 max-w-[260px] sm:max-w-xs focus:outline-none focus:ring-2 focus:ring-indigo-500">
           </select>
           <select id="ttsRateSelect" onchange="updateTtsRate(this.value)" class="bg-slate-100 dark:bg-slate-700 text-xs sm:text-sm font-medium rounded-xl px-3 py-2.5 focus:outline-none">
-            <option value="0.6">0.6x 아주 느리게</option>
-            <option value="0.8">0.8x 느리게</option>
+            <option value="0.7">0.7x 느리게</option>
             <option value="1.0" selected>1.0x 보통</option>
             <option value="1.2">1.2x 빠르게</option>
           </select>
         </div>
 
         <div class="flex items-center gap-1.5 bg-slate-100 dark:bg-slate-700 p-1 rounded-xl self-start sm:self-auto">
-          <button onclick="setStudySubMode('list')" id="subMode-list" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-white dark:bg-slate-600 text-indigo-600 dark:text-white shadow-sm">단어장 목록</button>
-          <button onclick="setStudySubMode('card')" id="subMode-card" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-300">암기 카드</button>
+          <button onclick="setStudySubMode('card')" id="subMode-card" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-white dark:bg-slate-600 text-indigo-600 dark:text-white shadow-sm">🃏 암기 카드</button>
+          <button onclick="setStudySubMode('list')" id="subMode-list" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-300">📋 전체 목록</button>
         </div>
       </div>
 
-      <!-- 서브모드 A: 단어장 목록 & 연속 듣기 -->
-      <div id="studySubView-list" class="flex flex-col gap-3">
-        <div class="flex flex-wrap items-center justify-between gap-2 bg-white dark:bg-slate-800 p-3 rounded-2xl border border-slate-200/80 dark:border-slate-700/80">
-          <button id="autoPlayBtn" onclick="toggleAutoPlay()" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-indigo-600 hover:bg-indigo-700 text-white transition flex items-center gap-1.5 shadow-sm">
-            <span id="autoPlayIcon">▶️</span>
-            <span id="autoPlayText">단원 전체 연속 듣기</span>
-          </button>
-          <div class="flex items-center gap-2">
-            <button onclick="toggleBlur('reading')" id="btnBlurReading" class="px-3 py-1.5 rounded-xl text-xs font-medium border border-slate-200 dark:border-slate-600">읽기 가리기: OFF</button>
-            <button onclick="toggleBlur('meaning')" id="btnBlurMeaning" class="px-3 py-1.5 rounded-xl text-xs font-medium border border-slate-200 dark:border-slate-600">뜻 가리기: OFF</button>
+      <!-- 서브모드 A: 플래시카드 + AI 심층 학습 -->
+      <div id="studySubView-card" class="flex flex-col items-center gap-4">
+        <div class="w-full max-w-2xl flex items-center justify-between text-xs sm:text-sm text-slate-500">
+          <span>카드 진행: <strong id="fcProgress" class="text-slate-800 dark:text-white">0 / 0</strong></span>
+          <div class="flex items-center gap-1.5">
+            <button onclick="toggleCardAutoPlay()" id="fcAutoPlayBtn" class="px-3 py-1.5 rounded-xl bg-indigo-50 text-indigo-700 dark:bg-indigo-900/40 dark:text-indigo-300 font-bold text-xs">▶️ 자동 연속 재생</button>
+            <button onclick="shuffleFlashcards()" class="px-3 py-1.5 rounded-xl bg-slate-200/70 dark:bg-slate-700 font-semibold text-xs">🔀 섞기</button>
           </div>
         </div>
-        <div id="studyWordList" class="flex flex-col gap-2.5"></div>
-      </div>
 
-      <!-- 서브모드 B: 플래시카드 -->
-      <div id="studySubView-card" class="hidden flex-col items-center gap-4">
-        <div class="w-full max-w-xl flex items-center justify-between text-xs sm:text-sm text-slate-500">
-          <span>카드 진행: <strong id="fcProgress" class="text-slate-800 dark:text-white">0 / 0</strong></span>
-          <button onclick="shuffleFlashcards()" class="px-3 py-1.5 rounded-xl bg-slate-200/70 dark:bg-slate-700 font-semibold text-xs">🔀 순서 섞기</button>
-        </div>
-
-        <div class="w-full max-w-xl h-72 sm:h-80 perspective-1000 cursor-pointer select-none" onclick="flipFlashcard()">
+        <div class="w-full max-w-2xl h-72 sm:h-80 perspective-1000 cursor-pointer select-none" onclick="flipFlashcard()">
           <div id="flashcardInner" class="relative w-full h-full transition-transform duration-500 transform-style-3d">
             <!-- 앞면 -->
             <div class="absolute inset-0 backface-hidden bg-white dark:bg-slate-800 rounded-3xl shadow-md border border-slate-200 dark:border-slate-700 p-6 flex flex-col justify-between">
               <div class="flex items-center justify-between">
-                <span id="fcLangBadge" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-indigo-50 text-indigo-600 dark:bg-indigo-900/40 dark:text-indigo-300">영어</span>
-                <button type="button" onclick="event.stopPropagation(); speakCurrentCard()" class="p-3 rounded-2xl bg-indigo-50 hover:bg-indigo-100 dark:bg-indigo-900/40 text-indigo-600 dark:text-indigo-300 transition">
+                <div class="flex items-center gap-1.5">
+                  <span id="fcLangBadge" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-indigo-50 text-indigo-600 dark:bg-indigo-900/40 dark:text-indigo-300">영어</span>
+                  <span id="fcUnitFront" class="text-xs text-slate-400">단원</span>
+                </div>
+                <button type="button" onclick="event.stopPropagation(); speakCurrentCard()" class="p-3 rounded-2xl bg-indigo-50 hover:bg-indigo-100 dark:bg-indigo-900/40 text-indigo-600 dark:text-indigo-300 transition" title="발음 듣기">
                   🔊
                 </button>
               </div>
               <div class="text-center my-auto">
                 <p id="fcWord" class="text-3xl sm:text-5xl font-bold tracking-tight break-words">-</p>
-                <p class="text-xs text-slate-400 mt-4">터치하거나 Space 키를 눌러 뜻 확인</p>
+                <p class="text-xs text-slate-400 mt-4">카드를 터치하거나 Space 키를 눌러 뜻 확인</p>
               </div>
-              <div class="flex justify-end">
-                <button type="button" id="fcStarBtn" onclick="event.stopPropagation(); toggleCurrentCardStar()" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-700">☆ 오답/중요 표시</button>
+              <div class="flex items-center justify-between">
+                <button type="button" onclick="event.stopPropagation(); openAiDeepLearnForCurrentCard()" class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-violet-50 hover:bg-violet-100 text-violet-700 dark:bg-violet-900/40 dark:text-violet-300 transition">
+                  ✨ AI 심층 학습 (예문·문법·어원)
+                </button>
+                <button type="button" id="fcStarBtn" onclick="event.stopPropagation(); toggleCurrentCardStar()" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-700">☆ 중요 표시</button>
               </div>
             </div>
             <!-- 뒷면 -->
@@ -200,28 +205,51 @@
                 <p id="fcReading" class="text-base sm:text-xl text-indigo-200 font-medium mb-2"></p>
                 <p id="fcMeaning" class="text-2xl sm:text-4xl font-bold break-words">-</p>
               </div>
-              <div class="text-center text-xs text-indigo-200">← / → 화살표 키로 이동</div>
+              <div class="flex items-center justify-between">
+                <button type="button" onclick="event.stopPropagation(); openAiDeepLearnForCurrentCard()" class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-white/20 hover:bg-white/30 text-white transition">
+                  ✨ AI 심층 학습
+                </button>
+                <span class="text-xs text-indigo-200">← / → 화살표 키 이동</span>
+              </div>
             </div>
           </div>
         </div>
 
-        <div class="w-full max-w-xl grid grid-cols-2 gap-3">
+        <div class="w-full max-w-2xl grid grid-cols-2 gap-3">
           <button onclick="moveFlashcard(-1)" class="py-3.5 rounded-2xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-bold text-sm hover:bg-slate-50 transition">← 이전 단어</button>
           <button onclick="moveFlashcard(1)" class="py-3.5 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm transition">다음 단어 →</button>
         </div>
+
+        <!-- 플래시카드 하단 AI 심층 학습 결과 카드 -->
+        <div id="fcAiDeepContainer" class="hidden w-full max-w-2xl"></div>
+      </div>
+
+      <!-- 서브모드 B: 단어장 전체 목록 & 연속 듣기 -->
+      <div id="studySubView-list" class="hidden flex-col gap-3">
+        <div class="flex flex-wrap items-center justify-between gap-2 bg-white dark:bg-slate-800 p-3 rounded-2xl border border-slate-200/80 dark:border-slate-700/80">
+          <button id="listAutoPlayBtn" onclick="toggleListAutoPlay()" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-indigo-600 hover:bg-indigo-700 text-white transition flex items-center gap-1.5 shadow-sm">
+            <span id="listAutoPlayIcon">▶️</span>
+            <span id="listAutoPlayText">목록 전체 연속 듣기</span>
+          </button>
+          <div class="flex items-center gap-2">
+            <button onclick="toggleBlur('reading')" id="btnBlurReading" class="px-3 py-1.5 rounded-xl text-xs font-medium border border-slate-200 dark:border-slate-600">읽기 가리기: OFF</button>
+            <button onclick="toggleBlur('meaning')" id="btnBlurMeaning" class="px-3 py-1.5 rounded-xl text-xs font-medium border border-slate-200 dark:border-slate-600">뜻 가리기: OFF</button>
+          </div>
+        </div>
+        <div id="studyWordList" class="flex flex-col gap-2.5"></div>
       </div>
 
       <!-- 하단 실전 테스트 바로가기 -->
       <div class="bg-indigo-50/70 dark:bg-slate-800/80 border border-indigo-100 dark:border-slate-700 rounded-2xl p-4 flex flex-col sm:flex-row items-center justify-between gap-3">
-        <p class="text-xs sm:text-sm font-medium text-slate-700 dark:text-slate-300">암기를 마쳤다면 실전 테스트를 통과해 <strong>다음 복습 일정</strong>을 예약하세요!</p>
-        <button onclick="startQuizForSelectedStudyUnit()" class="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-bold shrink-0 transition">
-          ✍️ 이 단원 테스트 시작 →
+        <p class="text-xs sm:text-sm font-medium text-slate-700 dark:text-slate-300">암기를 마쳤다면 테스트를 통과해 <strong>다음 에빙하우스 복습일</strong>을 예약하세요!</p>
+        <button onclick="startQuizFromCurrentStudyScope()" class="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-bold shrink-0 transition">
+          ✍️ 이 범위 테스트 시작 →
         </button>
       </div>
     </section>
 
     <!-- =================================================================== -->
-    <!-- [탭 3] 실전 테스트 (유형 선택: 뜻/스펠링/혼합 & 순서: 차례대로/랜덤) -->
+    <!-- [탭 3] 실전 테스트 (유형/순서 선택 + 채점 + AI 심층 학습 연동) -->
     <!-- =================================================================== -->
     <section id="view-quiz" class="hidden flex-col items-center gap-4">
       <!-- 테스트 설정 패널 -->
@@ -232,18 +260,18 @@
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-          <!-- 단원 선택 -->
+          <!-- 테스트 대상 선택 (단일 단원 / 폴더 / 오늘 복습 전체) -->
           <div class="flex flex-col gap-1.5">
-            <label class="text-xs font-bold text-slate-500 dark:text-slate-400">1. 테스트할 단원 (시트)</label>
-            <select id="quizUnitSelect" class="bg-slate-100 dark:bg-slate-700 font-bold text-sm rounded-xl px-3.5 py-2.5 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+            <label class="text-xs font-bold text-slate-500 dark:text-slate-400">1. 테스트 범위 선택</label>
+            <select id="quizScopeTargetSelect" class="bg-slate-100 dark:bg-slate-700 font-bold text-sm rounded-xl px-3.5 py-2.5 focus:outline-none focus:ring-2 focus:ring-indigo-500">
             </select>
           </div>
 
-          <!-- 출제 범위 -->
+          <!-- 단어 필터 -->
           <div class="flex flex-col gap-1.5">
-            <label class="text-xs font-bold text-slate-500 dark:text-slate-400">2. 출제 범위</label>
-            <select id="quizScopeSelect" class="bg-slate-100 dark:bg-slate-700 font-semibold text-sm rounded-xl px-3.5 py-2.5 focus:outline-none focus:ring-2 focus:ring-indigo-500">
-              <option value="ALL">단원 전체 단어</option>
+            <label class="text-xs font-bold text-slate-500 dark:text-slate-400">2. 출제 단어 필터</label>
+            <select id="quizWordFilterSelect" class="bg-slate-100 dark:bg-slate-700 font-semibold text-sm rounded-xl px-3.5 py-2.5 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+              <option value="ALL">전체 단어 출제</option>
               <option value="WRONG">오답 / 별표 표시 단어만</option>
             </select>
           </div>
@@ -252,7 +280,7 @@
           <div class="flex flex-col gap-1.5">
             <label class="text-xs font-bold text-slate-500 dark:text-slate-400">3. 문제 출제 유형</label>
             <select id="quizModeSelect" class="bg-slate-100 dark:bg-slate-700 font-semibold text-sm rounded-xl px-3.5 py-2.5 focus:outline-none focus:ring-2 focus:ring-indigo-500">
-              <option value="MIXED">🎲 랜덤 혼합 (뜻 맞추기 + 스펠링)</option>
+              <option value="MIXED">🎲 뜻 · 스펠링 랜덤 혼합</option>
               <option value="MEANING">💡 단어 보고 → 뜻 맞추기 (유사 뜻 인정)</option>
               <option value="SPELLING">🔤 뜻 보고 → 스펠링 맞추기 (100% 일치)</option>
             </select>
@@ -260,7 +288,7 @@
 
           <!-- 출제 순서 선택 -->
           <div class="flex flex-col gap-1.5">
-            <label class="text-xs font-bold text-slate-500 dark:text-slate-400">4. 문제 순서</label>
+            <label class="text-xs font-bold text-slate-500 dark:text-slate-400">4. 문제 출제 순서</label>
             <select id="quizOrderSelect" class="bg-slate-100 dark:bg-slate-700 font-semibold text-sm rounded-xl px-3.5 py-2.5 focus:outline-none focus:ring-2 focus:ring-indigo-500">
               <option value="RANDOM">🔀 랜덤 순서로 섞기</option>
               <option value="SEQUENTIAL">🔢 엑셀 시트 차례대로</option>
@@ -292,10 +320,9 @@
         <div class="text-center py-6 px-3 bg-slate-50 dark:bg-slate-900/50 rounded-2xl border border-slate-100 dark:border-slate-700/60">
           <div class="flex items-center justify-center gap-2 mb-2">
             <span id="qLangBadge" class="px-2 py-0.5 rounded text-xs font-bold bg-slate-200 dark:bg-slate-700">영어</span>
-            <span id="qUnitLabel" class="text-xs text-slate-400">1단원</span>
+            <span id="qUnitLabel" class="text-xs text-slate-400">단원</span>
           </div>
           <h3 id="qPromptMain" class="text-2xl sm:text-4xl font-bold text-slate-900 dark:text-white break-words">accomplish</h3>
-          <p id="qPromptSub" class="text-sm text-slate-500 dark:text-slate-400 mt-1.5 hidden"></p>
 
           <div class="flex items-center justify-center gap-2 mt-4">
             <button type="button" onclick="speakQuizWord()" class="px-4 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 dark:bg-indigo-900/40 text-indigo-600 dark:text-indigo-300 text-xs sm:text-sm font-bold transition">
@@ -315,6 +342,7 @@
             class="w-full text-center text-lg sm:text-xl font-bold px-4 py-3.5 rounded-2xl border-2 border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-900 focus:border-indigo-500 focus:outline-none transition" />
 
           <div id="qFeedbackBox" class="hidden p-4 rounded-2xl text-sm"></div>
+          <div id="qAiDeepContainer" class="hidden"></div>
 
           <button type="submit" id="qSubmitBtn" class="w-full py-3.5 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-base shadow-sm transition">
             정답 확인 (Enter)
@@ -322,23 +350,23 @@
         </form>
       </div>
 
-      <!-- 테스트 결과 및 에빙하우스 복습 단계 승급 패널 -->
+      <!-- 테스트 결과 패널 -->
       <div id="quizSummaryPanel" class="hidden w-full max-w-2xl bg-white dark:bg-slate-800 rounded-3xl p-6 sm:p-8 shadow-sm border border-slate-200 dark:border-slate-700 text-center flex-col gap-4">
       </div>
     </section>
 
     <!-- =================================================================== -->
-    <!-- [탭 4] 복습 주기 · AI 채점 설정 -->
+    <!-- [탭 4] 복습 주기 · AI 설정 · 백업 -->
     <!-- =================================================================== -->
     <section id="view-settings" class="hidden flex-col gap-4 max-w-2xl w-full mx-auto">
       <!-- 에빙하우스 망각곡선 주기 설정 -->
       <div class="bg-white dark:bg-slate-800 rounded-3xl p-5 sm:p-6 shadow-sm border border-slate-200 dark:border-slate-700 flex flex-col gap-4">
         <div>
           <h2 class="font-bold text-base sm:text-lg">🧠 에빙하우스 망각곡선 복습 주기 설정</h2>
-          <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-0.5">학습 목표에 따라 단원별 복습 간격 단계를 선택하세요.</p>
+          <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-0.5">학습 목적에 맞는 복습 단계를 선택하세요.</p>
         </div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5" id="presetRadioGroup">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
           <label class="p-3.5 rounded-2xl border-2 border-slate-200 dark:border-slate-700 cursor-pointer hover:border-indigo-400 transition flex flex-col gap-1">
             <div class="flex items-center justify-between">
               <span class="font-bold text-sm">⚡ 단기 집중 (시험 대비)</span>
@@ -381,31 +409,39 @@
         </div>
       </div>
 
-      <!-- 음성 및 AI 채점 설정 -->
+      <!-- 음성 및 Gemini AI 심층 학습 설정 -->
       <div class="bg-white dark:bg-slate-800 rounded-3xl p-5 sm:p-6 shadow-sm border border-slate-200 dark:border-slate-700 flex flex-col gap-4">
-        <h2 class="font-bold text-base sm:text-lg">🔊 음성(TTS) 및 AI 유의어 판별 설정</h2>
+        <h2 class="font-bold text-base sm:text-lg">✨ Gemini AI 심층 학습 & 음성 설정</h2>
 
         <div class="flex items-center justify-between p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-900/50">
           <div>
             <p class="font-bold text-sm">문제 및 카드 전환 시 자동 발음 재생</p>
-            <p class="text-xs text-slate-500 dark:text-slate-400">단어가 화면에 나올 때 자동으로 원어민 음성을 들려줍니다.</p>
+            <p class="text-xs text-slate-500 dark:text-slate-400">단어가 표시될 때 원어민 음성을 자동으로 읽어줍니다.</p>
           </div>
           <input type="checkbox" id="autoSpeakCheck" onchange="saveAppPreferences()" class="w-5 h-5 rounded text-indigo-600">
         </div>
 
-        <div class="flex flex-col gap-2 p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-900/50">
-          <p class="font-bold text-sm">🤖 Gemini AI 유의어 정밀 채점 (선택 사항)</p>
-          <p class="text-xs text-slate-500 dark:text-slate-400">
-            기본 채점기만으로도 쉼표/슬래시 구분 및 핵심 단어가 일치하면 정답으로 인정됩니다. 사전에 없는 유의어(예: '성취하다' ↔ '이루어내다')까지 AI로 판별하려면 Gemini API 키를 입력하세요.
+        <div class="flex flex-col gap-2 p-3.5 rounded-2xl bg-violet-50/60 dark:bg-violet-900/20 border border-violet-200/70 dark:border-violet-800/40">
+          <p class="font-bold text-sm text-violet-900 dark:text-violet-200">🤖 Gemini API 키 설정 (예문 · 불규칙 변화 · 어원 · 유의어 채점)</p>
+          <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
+            API 키를 입력하면 <strong>실생활 예문 2개 + TTS, 불규칙 동사 3단 변화/불규칙 복수형, 핵심 어원 및 동일 어원 단어, AI 유의어 채점</strong> 기능이 모두 활성화됩니다. 조회된 AI 해설은 브라우저에 자동 저장되어 재조회 시 즉시 열립니다.
           </p>
           <div class="flex gap-2 mt-1">
-            <input type="password" id="geminiKeyInput" placeholder="AIzaSy... (비워두면 기본 유연 채점 사용)" class="flex-1 px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm">
-            <button onclick="saveAppPreferences()" class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-bold">저장</button>
+            <input type="password" id="geminiKeyInput" placeholder="AIzaSy..." class="flex-1 px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm">
+            <button onclick="saveAppPreferences()" class="px-4 py-2.5 rounded-xl bg-violet-600 hover:bg-violet-700 text-white text-xs sm:text-sm font-bold">저장</button>
           </div>
         </div>
 
-        <div class="flex justify-between items-center pt-2 border-t border-slate-100 dark:border-slate-700">
-          <button onclick="resetAllProgress()" class="text-xs text-rose-500 hover:underline font-semibold">전체 복습 기록 및 오답 초기화</button>
+        <!-- 학습 진도 JSON 백업/복원 -->
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100 dark:border-slate-700">
+          <div class="flex gap-2">
+            <button onclick="exportProgressJson()" class="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-700 text-xs font-bold hover:bg-slate-200">💾 학습 진도 백업</button>
+            <label class="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-700 text-xs font-bold hover:bg-slate-200 cursor-pointer">
+              📂 진도 복원
+              <input type="file" accept=".json" onchange="importProgressJson(event)" class="hidden">
+            </label>
+          </div>
+          <button onclick="resetAllProgress()" class="text-xs text-rose-500 hover:underline font-semibold">전체 복습 기록 초기화</button>
         </div>
       </div>
     </section>
@@ -413,39 +449,40 @@
   </main>
 
   <!-- =================================================================== -->
-  <!-- [모달 1] 엑셀(words.xlsx) 시트 관리 모달 -->
+  <!-- [모달 1] 엑셀(words.xlsx) 2단계 폴더 규칙 안내 및 관리 -->
   <!-- =================================================================== -->
   <div id="excelModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-white dark:bg-slate-800 rounded-3xl max-w-lg w-full p-6 shadow-xl border border-slate-200 dark:border-slate-700 flex flex-col gap-4 max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between">
-        <h3 class="text-lg font-bold">📊 엑셀(words.xlsx) 시트별 관리</h3>
+        <h3 class="text-lg font-bold">📊 엑셀(words.xlsx) & 2단계 폴더 규칙</h3>
         <button onclick="closeModal('excelModal')" class="p-1.5 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-500">✕</button>
       </div>
 
-      <div class="p-3.5 rounded-2xl bg-emerald-50/70 dark:bg-emerald-900/20 border border-emerald-200/70 dark:border-emerald-800/40 text-xs sm:text-sm space-y-1.5">
-        <p class="font-bold text-emerald-800 dark:text-emerald-300">✅ 시트(탭) 이름 = 단원 자동 분류</p>
-        <p class="text-slate-700 dark:text-slate-300">GitHub 저장소에 <code class="px-1 py-0.5 bg-white dark:bg-slate-800 rounded font-bold">words.xlsx</code> 파일을 올려두면 PC, iPad, iPhone에서 접속할 때마다 모든 시트를 자동으로 읽어옵니다.</p>
-        <ul class="text-xs text-slate-600 dark:text-slate-400 list-disc pl-4 space-y-0.5 pt-1">
-          <li><strong>영어 시트</strong> (예: <code>영어 1단원</code>): <strong>A열: 단어</strong>, <strong>B열: 뜻</strong></li>
-          <li><strong>일본어 시트</strong> (예: <code>일본어 1단원</code>): <strong>A열: 단어</strong>, <strong>B열: 읽기(히라가나)</strong>, <strong>C열: 뜻</strong></li>
+      <div class="p-4 rounded-2xl bg-emerald-50/70 dark:bg-emerald-900/20 border border-emerald-200/70 dark:border-emerald-800/40 text-xs space-y-2">
+        <p class="font-bold text-sm text-emerald-800 dark:text-emerald-300">📁 시트 이름에 하이픈(-)을 넣으면 자동 폴더 분류!</p>
+        <ul class="text-slate-700 dark:text-slate-300 space-y-1 list-disc pl-4">
+          <li><strong>1단계 폴더:</strong> <code>능률보카 - Day 01</code> → <strong>[능률보카]</strong> 폴더 안에 <code>Day 01</code></li>
+          <li><strong>2단계 하위 폴더:</strong> <code>능률보카 - Part 1 - Day 01</code> → <strong>[능률보카] → [Part 1]</strong> 안에 <code>Day 01</code></li>
+          <li><strong>영어 시트 열:</strong> A열 <code>단어</code>, B열 <code>뜻</code></li>
+          <li><strong>일본어 시트 열:</strong> A열 <code>단어</code>, B열 <code>읽기(히라가나)</code>, C열 <code>뜻</code></li>
         </ul>
       </div>
 
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
         <button onclick="loadGithubExcel(true)" class="p-3.5 rounded-2xl border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700/60 text-left flex flex-col gap-1 transition">
           <span class="font-bold text-sm text-indigo-600 dark:text-indigo-400">🔄 GitHub words.xlsx 동기화</span>
-          <span class="text-xs text-slate-500">저장소의 최신 엑셀 파일 다시 불러오기</span>
+          <span class="text-xs text-slate-500">저장소의 최신 엑셀 파일 불러오기</span>
         </button>
 
         <label class="p-3.5 rounded-2xl border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700/60 text-left flex flex-col gap-1 cursor-pointer transition">
           <span class="font-bold text-sm text-emerald-600 dark:text-emerald-400">📤 내 기기 엑셀(.xlsx) 열기</span>
-          <span class="text-xs text-slate-500">로컬 엑셀 파일 직접 업로드</span>
+          <span class="text-xs text-slate-500">로컬 엑셀 파일 직접 선택</span>
           <input type="file" accept=".xlsx,.xls" onchange="handleLocalExcelUpload(event)" class="hidden" />
         </label>
 
         <button onclick="downloadSampleExcel()" class="p-3.5 rounded-2xl border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700/60 text-left flex flex-col gap-1 transition sm:col-span-2">
-          <span class="font-bold text-sm text-slate-800 dark:text-slate-200">📥 다중 시트 엑셀 샘플(words.xlsx) 다운로드</span>
-          <span class="text-xs text-slate-500">'영어 1단원', '일본어 1단원' 시트가 포함된 양식 파일 받기</span>
+          <span class="font-bold text-sm text-slate-800 dark:text-slate-200">📥 2단계 폴더 구조 샘플(words.xlsx) 다운로드</span>
+          <span class="text-xs text-slate-500">영어(2단계 폴더) & 일본어 시트가 포함된 엑셀 양식 받기</span>
         </button>
       </div>
 
@@ -466,19 +503,13 @@
       </div>
 
       <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
-        바쁜 일정으로 오늘 복습을 못 하셨나요? 예약된 <strong>모든 단원의 다음 복습 예정일</strong>을 선택한 일수만큼 뒤로 순연하여 복습이 한꺼번에 밀리는 것을 방지합니다.
+        학습하지 못한 날이 있을 때 현재 <strong>학습 중(진행 중)</strong>인 모든 단원의 다음 복습 예정일을 뒤로 순연합니다. (일시 정지된 단원은 재개 시 자동으로 정지 일수만큼 밀립니다.)
       </p>
 
       <div class="grid grid-cols-3 gap-2">
-        <button onclick="postponeAllSchedules(1)" class="py-3 rounded-2xl bg-amber-50 hover:bg-amber-100 dark:bg-amber-900/30 text-amber-800 dark:text-amber-300 font-bold text-sm border border-amber-200 dark:border-amber-800 transition">
-          +1일 미루기
-        </button>
-        <button onclick="postponeAllSchedules(2)" class="py-3 rounded-2xl bg-amber-50 hover:bg-amber-100 dark:bg-amber-900/30 text-amber-800 dark:text-amber-300 font-bold text-sm border border-amber-200 dark:border-amber-800 transition">
-          +2일 미루기
-        </button>
-        <button onclick="postponeAllSchedules(3)" class="py-3 rounded-2xl bg-amber-50 hover:bg-amber-100 dark:bg-amber-900/30 text-amber-800 dark:text-amber-300 font-bold text-sm border border-amber-200 dark:border-amber-800 transition">
-          +3일 미루기
-        </button>
+        <button onclick="postponeAllSchedules(1)" class="py-3 rounded-2xl bg-amber-50 hover:bg-amber-100 dark:bg-amber-900/30 text-amber-800 dark:text-amber-300 font-bold text-sm border border-amber-200 dark:border-amber-800 transition">+1일 미루기</button>
+        <button onclick="postponeAllSchedules(2)" class="py-3 rounded-2xl bg-amber-50 hover:bg-amber-100 dark:bg-amber-900/30 text-amber-800 dark:text-amber-300 font-bold text-sm border border-amber-200 dark:border-amber-800 transition">+2일 미루기</button>
+        <button onclick="postponeAllSchedules(3)" class="py-3 rounded-2xl bg-amber-50 hover:bg-amber-100 dark:bg-amber-900/30 text-amber-800 dark:text-amber-300 font-bold text-sm border border-amber-200 dark:border-amber-800 transition">+3일 미루기</button>
       </div>
 
       <div class="flex items-center gap-2 pt-1">
@@ -490,6 +521,19 @@
     </div>
   </div>
 
+  <!-- =================================================================== -->
+  <!-- [모달 3] 목록 뷰에서 단어 클릭 시 띄우는 AI 심층 학습 모달 -->
+  <!-- =================================================================== -->
+  <div id="aiDeepModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-800 rounded-3xl max-w-xl w-full p-5 sm:p-6 shadow-xl border border-slate-200 dark:border-slate-700 flex flex-col gap-4 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-700 pb-3">
+        <h3 id="aiModalTitle" class="text-lg font-bold">✨ AI 심층 학습</h3>
+        <button onclick="closeModal('aiDeepModal')" class="p-1.5 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-500">✕</button>
+      </div>
+      <div id="aiModalBody"></div>
+    </div>
+  </div>
+
   <!-- 토스트 알림 -->
   <div id="toastBox" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-opacity duration-300">
     <div id="toastMessage" class="px-4 py-2.5 rounded-2xl bg-slate-900/95 dark:bg-white/95 text-white dark:text-slate-900 text-xs sm:text-sm font-semibold shadow-lg">
@@ -498,7 +542,7 @@
 
   <script>
     // =========================================================================
-    // 1. 전역 데이터 및 에빙하우스 프리셋 정의
+    // 1. 전역 상수 및 상태 변수
     // =========================================================================
     const SRS_PRESETS = {
       INTENSIVE: { name: '단기 집중 (시험 대비)', intervals: [1, 2, 4, 7] },
@@ -507,31 +551,44 @@
       CUSTOM:    { name: '사용자 직접 설정', intervals: [1, 3, 7, 14] }
     };
 
-    const SAMPLE_SHEETS = {
-      '영어 1단원': [
+    const DEMO_SHEETS = {
+      '능률보카 - Part 1 - Day 01': [
         { word: 'accomplish', reading: '', meaning: '성취하다, 달성하다, 해내다' },
-        { word: 'essential', reading: '', meaning: '필수적인, 본질적인, 중요한' },
-        { word: 'maintain', reading: '', meaning: '유지하다, 지속하다, 주장하다' },
-        { word: 'environment', reading: '', meaning: '환경, 주변 상황' },
-        { word: 'recommend', reading: '', meaning: '추천하다, 권하다' }
+        { word: 'arise', reading: '', meaning: '발생하다, 일어나다, 생기다' },
+        { word: 'phenomenon', reading: '', meaning: '현상, 사건' },
+        { word: 'predict', reading: '', meaning: '예측하다, 예언하다' },
+        { word: 'essential', reading: '', meaning: '필수적인, 본질적인' }
       ],
-      '일본어 1단원': [
+      '능률보카 - Part 1 - Day 02': [
+        { word: 'maintain', reading: '', meaning: '유지하다, 지속하다, 주장하다' },
+        { word: 'forbid', reading: '', meaning: '금지하다' },
+        { word: 'criterion', reading: '', meaning: '기준, 표준' },
+        { word: 'construct', reading: '', meaning: '건설하다, 구성하다' }
+      ],
+      '일본어 N3 - 1과': [
         { word: '準備', reading: 'じゅんび', meaning: '준비' },
         { word: '約束', reading: 'やくそく', meaning: '약속' },
         { word: '確認', reading: 'かくにん', meaning: '확인' },
-        { word: '一生懸命', reading: 'いっしょうけんめい', meaning: '열심히, 목숨을 걸고' },
         { word: '雰囲気', reading: 'ふんいき', meaning: '분위기' }
       ]
     };
 
-    // 상태 변수
-    let unitsData = []; // [{ name, lang, words: [{ id, unit, lang, word, reading, meaning }] }]
+    // 파싱된 단원 배열:
+    // [{ id, rawSheetName, folder1, folder2, displayTitle, lang, words: [{ id, unitId, unitTitle, lang, word, reading, meaning }] }]
+    let unitsData = [];
     let wrongWordIds = new Set(JSON.parse(localStorage.getItem('vm_wrong_ids') || '[]'));
 
-    // 단원별 SRS 진도: { [unitName]: { stage: 0, nextDue: 'YYYY-MM-DD', lastStudied: 'YYYY-MM-DD' } }
-    let unitProgress = JSON.parse(localStorage.getItem('vm_unit_progress') || '{}');
+    // 단원별 학습 상태 및 SRS 진도:
+    // { [unitId]: { status: 'IDLE'|'ACTIVE'|'PAUSED'|'COMPLETED', stage: 0, nextDue: 'YYYY-MM-DD', lastStudied: 'YYYY-MM-DD', pausedAt: 'YYYY-MM-DD'|null } }
+    let unitProgress = JSON.parse(localStorage.getItem('vm_unit_progress_v2') || '{}');
 
-    // 앱 설정
+    // 폴더 펼침/접힘 상태: { [folderKey]: boolean }
+    let openFolders = JSON.parse(localStorage.getItem('vm_open_folders') || '{}');
+
+    // AI 심층 학습 결과 캐시: { [`${lang}:${word}`]: { examples: [...], irregular: {...}, etymology: {...} } }
+    let aiDeepCache = JSON.parse(localStorage.getItem('vm_ai_deep_cache') || '{}');
+
+    // 앱 환경 설정
     let prefs = {
       presetKey: localStorage.getItem('vm_srs_preset') || 'STANDARD',
       customIntervals: JSON.parse(localStorage.getItem('vm_custom_intervals') || '[1, 3, 7, 14]'),
@@ -539,11 +596,11 @@
       geminiKey: localStorage.getItem('vm_gemini_key') || ''
     };
 
-    // UI 및 학습 상태
+    // UI & 학습 상태
     let currentTab = 'dashboard';
     let dashFilter = 'ALL';
-    let selectedStudyUnit = '';
-    let studySubMode = 'list';
+    let selectedStudyScope = ''; // 'UNIT::id' | 'F1::name' | 'F2::f1::f2' | 'DUE'
+    let studySubMode = 'card';
     let blurReading = false;
     let blurMeaning = false;
 
@@ -551,8 +608,8 @@
     let ttsRate = 1.0;
     let availableVoices = [];
     let isAutoPlaying = false;
-    let autoPlayIdx = 0;
     let autoPlayTimer = null;
+    let listAutoIdx = 0;
 
     // 플래시카드 상태
     let fcList = [];
@@ -561,8 +618,8 @@
 
     // 퀴즈 상태
     let quiz = {
-      unitName: '',
-      questions: [], // [{ item, qType: 'MEANING' | 'SPELLING' }]
+      scopeValue: '',
+      questions: [],
       index: 0,
       score: 0,
       wrongItems: [],
@@ -570,7 +627,7 @@
     };
 
     // =========================================================================
-    // 2. 초기화 및 날짜 유틸리티
+    // 2. 초기화 및 날짜 계산 유틸리티
     // =========================================================================
     window.addEventListener('DOMContentLoaded', () => {
       initTheme();
@@ -582,29 +639,28 @@
 
     function getTodayStr() {
       const now = new Date();
-      const y = now.getFullYear();
-      const m = String(now.getMonth() + 1).padStart(2, '0');
-      const d = String(now.getDate()).padStart(2, '0');
-      return `${y}-${m}-${d}`;
+      return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
     }
 
     function addDaysToDateStr(dateStr, days) {
       const [y, m, d] = dateStr.split('-').map(Number);
       const dt = new Date(y, m - 1, d);
       dt.setDate(dt.getDate() + days);
-      const ny = dt.getFullYear();
-      const nm = String(dt.getMonth() + 1).padStart(2, '0');
-      const nd = String(dt.getDate()).padStart(2, '0');
-      return `${ny}-${nm}-${nd}`;
+      return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`;
+    }
+
+    function diffDays(fromDateStr, toDateStr) {
+      if (!fromDateStr || !toDateStr) return 0;
+      const [fy, fm, fd] = fromDateStr.split('-').map(Number);
+      const [ty, tm, td] = toDateStr.split('-').map(Number);
+      const ms1 = new Date(fy, fm - 1, fd).getTime();
+      const ms2 = new Date(ty, tm - 1, td).getTime();
+      return Math.round((ms2 - ms1) / (1000 * 60 * 60 * 24));
     }
 
     function diffDaysFromToday(targetDateStr) {
       if (!targetDateStr) return null;
-      const [ty, tm, td] = getTodayStr().split('-').map(Number);
-      const [sy, sm, sd] = targetDateStr.split('-').map(Number);
-      const todayMs = new Date(ty, tm - 1, td).getTime();
-      const targetMs = new Date(sy, sm - 1, sd).getTime();
-      return Math.round((targetMs - todayMs) / (1000 * 60 * 60 * 24));
+      return diffDays(getTodayStr(), targetDateStr);
     }
 
     function getActiveIntervals() {
@@ -627,7 +683,7 @@
     }
 
     // =========================================================================
-    // 3. 엑셀(.xlsx) 다중 시트 불러오기 및 언어 자동 감지
+    // 3. 엑셀(.xlsx) 파싱 & 2단계 폴더 계층 구조 생성
     // =========================================================================
     async function loadGithubExcel(isManual) {
       const badge = document.getElementById('syncStatusBadge');
@@ -635,34 +691,55 @@
         const res = await fetch(`./words.xlsx?t=${Date.now()}`, { cache: 'no-store' });
         if (!res.ok) throw new Error('words.xlsx not found');
         const arrayBuffer = await res.arrayBuffer();
-        const parsedUnits = parseWorkbookBuffer(arrayBuffer);
-        if (!parsedUnits.length) throw new Error('No valid sheets');
+        const parsed = parseWorkbookBuffer(arrayBuffer);
+        if (!parsed.length) throw new Error('No valid sheets');
 
-        unitsData = parsedUnits;
-        localStorage.setItem('vm_cached_units', JSON.stringify(unitsData));
+        unitsData = parsed;
+        localStorage.setItem('vm_cached_units_v2', JSON.stringify(unitsData));
         const totalWords = unitsData.reduce((acc, u) => acc + u.words.length, 0);
-        badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-500 inline-block"></span><span>GitHub words.xlsx 연동 (${unitsData.length}시트 · ${totalWords}단어)</span>`;
+        badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-500 inline-block"></span><span>GitHub words.xlsx 연동 (${unitsData.length}단원 · ${totalWords}단어)</span>`;
         if (isManual) showToast('GitHub의 words.xlsx를 최신 상태로 동기화했습니다!');
       } catch (err) {
-        const cached = localStorage.getItem('vm_cached_units');
+        const cached = localStorage.getItem('vm_cached_units_v2');
         if (cached) {
           unitsData = JSON.parse(cached);
           const totalWords = unitsData.reduce((acc, u) => acc + u.words.length, 0);
-          badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-indigo-500 inline-block"></span><span>저장된 엑셀 데이터 (${unitsData.length}시트 · ${totalWords}단어)</span>`;
+          badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-indigo-500 inline-block"></span><span>저장된 엑셀 데이터 (${unitsData.length}단원 · ${totalWords}단어)</span>`;
         } else {
-          unitsData = buildUnitsFromSample();
-          badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-amber-400 inline-block"></span><span>샘플 모드 (words.xlsx 업로드 시 자동 연동)</span>`;
+          unitsData = buildUnitsFromDemo();
+          badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-amber-400 inline-block"></span><span>샘플 모드 (words.xlsx 업로드 시 자동 동기화)</span>`;
         }
-        if (isManual) {
-          showToast('저장소에서 words.xlsx를 찾지 못해 현재 데이터를 유지합니다.');
-        }
+        if (isManual) showToast('저장소에 words.xlsx가 없어 현재 데이터를 유지합니다.');
       }
+
+      // 처음 로드 시 폴더가 3개 이하이면 기본 펼침, 많으면 접힘 설정
+      initializeFolderOpenStates();
       refreshAllViews();
     }
 
+    function parseSheetHierarchy(rawSheetName) {
+      const parts = rawSheetName.split(/\s*-\s*/).map(s => s.trim()).filter(Boolean);
+      if (parts.length >= 3) {
+        return {
+          folder1: parts[0],
+          folder2: parts[1],
+          displayTitle: parts.slice(2).join(' - ')
+        };
+      } else if (parts.length === 2) {
+        return {
+          folder1: parts[0],
+          folder2: '',
+          displayTitle: parts[1]
+        };
+      }
+      return {
+        folder1: '기본 단어장',
+        folder2: '',
+        displayTitle: rawSheetName.trim()
+      };
+    }
+
     function detectLanguage(sheetName, sampleText = '') {
-      const s = (sheetName + ' ' + sampleText).toLowerCase();
-      // 일본어 시트 키워드 또는 히라가나/가타카나/한자 포함 여부 확인
       if (
         sheetName.includes('일본') ||
         sheetName.includes('일어') ||
@@ -678,14 +755,15 @@
       const workbook = XLSX.read(arrayBuffer, { type: 'array' });
       const resultUnits = [];
 
-      workbook.SheetNames.forEach(sheetName => {
-        const sheet = workbook.Sheets[sheetName];
+      workbook.SheetNames.forEach(rawSheetName => {
+        const sheet = workbook.Sheets[rawSheetName];
         const rows = XLSX.utils.sheet_to_json(sheet, { header: 1, defval: '' });
         if (!rows || rows.length === 0) return;
 
-        // 첫 몇 줄의 텍스트로 시트 주 언어 판별
         const sampleWords = rows.slice(0, 5).map(r => String(r[0] || '')).join(' ');
-        const sheetLang = detectLanguage(sheetName, sampleWords);
+        const sheetLang = detectLanguage(rawSheetName, sampleWords);
+        const { folder1, folder2, displayTitle } = parseSheetHierarchy(rawSheetName);
+        const unitId = rawSheetName.trim();
         const words = [];
 
         rows.forEach((row, idx) => {
@@ -694,14 +772,12 @@
           const col2 = String(row[2] || '').trim();
 
           if (!col0) return;
-          // 머리글(헤더) 행 건너뛰기
           if (idx === 0 && /^(단어|word|표제어|어휘|한자)$/i.test(col0)) return;
 
           let word = col0;
           let reading = '';
           let meaning = '';
 
-          // 3열 이상 채워져 있으면 [단어, 읽기, 뜻], 2열만 있으면 [단어, 뜻]
           if (col2) {
             reading = col1;
             meaning = col2;
@@ -711,14 +787,26 @@
 
           if (!word || !meaning) return;
 
-          const rowLang = detectLanguage(sheetName, word);
-          const id = `${sheetName}__${word}`.replace(/\s+/g, '_');
-          words.push({ id, unit: sheetName, lang: rowLang, word, reading, meaning });
+          const rowLang = detectLanguage(rawSheetName, word);
+          const id = `${unitId}__${word}`.replace(/\s+/g, '_');
+          words.push({
+            id,
+            unitId,
+            unitTitle: folder2 ? `${folder1} > ${folder2} > ${displayTitle}` : (folder1 !== '기본 단어장' ? `${folder1} > ${displayTitle}` : displayTitle),
+            lang: rowLang,
+            word,
+            reading,
+            meaning
+          });
         });
 
         if (words.length > 0) {
           resultUnits.push({
-            name: sheetName,
+            id: unitId,
+            rawSheetName,
+            folder1,
+            folder2,
+            displayTitle,
             lang: sheetLang,
             words
           });
@@ -728,15 +816,22 @@
       return resultUnits;
     }
 
-    function buildUnitsFromSample() {
-      return Object.entries(SAMPLE_SHEETS).map(([sheetName, list]) => {
-        const lang = detectLanguage(sheetName);
+    function buildUnitsFromDemo() {
+      return Object.entries(DEMO_SHEETS).map(([rawSheetName, list]) => {
+        const lang = detectLanguage(rawSheetName);
+        const { folder1, folder2, displayTitle } = parseSheetHierarchy(rawSheetName);
+        const unitId = rawSheetName.trim();
         return {
-          name: sheetName,
+          id: unitId,
+          rawSheetName,
+          folder1,
+          folder2,
+          displayTitle,
           lang,
           words: list.map(item => ({
-            id: `${sheetName}__${item.word}`.replace(/\s+/g, '_'),
-            unit: sheetName,
+            id: `${unitId}__${item.word}`.replace(/\s+/g, '_'),
+            unitId,
+            unitTitle: folder2 ? `${folder1} > ${folder2} > ${displayTitle}` : `${folder1} > ${displayTitle}`,
             lang,
             word: item.word,
             reading: item.reading,
@@ -746,25 +841,41 @@
       });
     }
 
+    function initializeFolderOpenStates() {
+      const f1Set = new Set(unitsData.map(u => u.folder1));
+      const autoExpand = unitsData.length <= 12;
+      f1Set.forEach(f1 => {
+        const key = `F1::${f1}`;
+        if (openFolders[key] === undefined) openFolders[key] = autoExpand || f1Set.size === 1;
+      });
+      unitsData.forEach(u => {
+        if (u.folder2) {
+          const key2 = `F2::${u.folder1}::${u.folder2}`;
+          if (openFolders[key2] === undefined) openFolders[key2] = autoExpand;
+        }
+      });
+    }
+
     function handleLocalExcelUpload(event) {
       const file = event.target.files[0];
       if (!file) return;
       const reader = new FileReader();
       reader.onload = function(e) {
         try {
-          const parsedUnits = parseWorkbookBuffer(e.target.result);
-          if (!parsedUnits.length) {
-            showToast('엑셀 시트에서 유효한 단어 데이터를 찾지 못했습니다.');
+          const parsed = parseWorkbookBuffer(e.target.result);
+          if (!parsed.length) {
+            showToast('엑셀 시트에서 유효한 단어를 찾지 못했습니다.');
             return;
           }
-          unitsData = parsedUnits;
-          localStorage.setItem('vm_cached_units', JSON.stringify(unitsData));
+          unitsData = parsed;
+          localStorage.setItem('vm_cached_units_v2', JSON.stringify(unitsData));
           const totalWords = unitsData.reduce((acc, u) => acc + u.words.length, 0);
           document.getElementById('syncStatusBadge').innerHTML =
-            `<span class="w-2 h-2 rounded-full bg-indigo-500 inline-block"></span><span>업로드된 엑셀 (${unitsData.length}시트 · ${totalWords}단어)</span>`;
+            `<span class="w-2 h-2 rounded-full bg-indigo-500 inline-block"></span><span>업로드된 엑셀 (${unitsData.length}단원 · ${totalWords}단어)</span>`;
+          initializeFolderOpenStates();
           refreshAllViews();
           closeModal('excelModal');
-          showToast(`${unitsData.length}개 시트, 총 ${totalWords}단어를 불러왔습니다!`);
+          showToast(`${unitsData.length}개 단원, 총 ${totalWords}단어를 불러왔습니다!`);
         } catch (err) {
           showToast('엑셀 파일을 읽는 중 오류가 발생했습니다.');
         }
@@ -776,204 +887,126 @@
     function downloadSampleExcel() {
       const wb = XLSX.utils.book_new();
 
-      // 영어 시트 (2열: 단어, 뜻)
-      const engRows = [
+      const s1 = XLSX.utils.aoa_to_sheet([
         ['단어', '뜻'],
         ['accomplish', '성취하다, 달성하다, 해내다'],
-        ['essential', '필수적인, 본질적인, 중요한'],
-        ['maintain', '유지하다, 지속하다, 주장하다'],
-        ['environment', '환경, 주변 상황'],
-        ['recommend', '추천하다, 권하다']
-      ];
-      const wsEng = XLSX.utils.aoa_to_sheet(engRows);
-      XLSX.utils.book_append_sheet(wb, wsEng, '영어 1단원');
+        ['arise', '발생하다, 일어나다, 생기다'],
+        ['phenomenon', '현상, 사건'],
+        ['predict', '예측하다, 예언하다'],
+        ['essential', '필수적인, 본질적인']
+      ]);
+      XLSX.utils.book_append_sheet(wb, s1, '능률보카 - Part 1 - Day 01');
 
-      // 일본어 시트 (3열: 단어, 읽기, 뜻)
-      const jpRows = [
+      const s2 = XLSX.utils.aoa_to_sheet([
+        ['단어', '뜻'],
+        ['maintain', '유지하다, 지속하다, 주장하다'],
+        ['forbid', '금지하다'],
+        ['criterion', '기준, 표준'],
+        ['construct', '건설하다, 구성하다']
+      ]);
+      XLSX.utils.book_append_sheet(wb, s2, '능률보카 - Part 1 - Day 02');
+
+      const s3 = XLSX.utils.aoa_to_sheet([
         ['단어', '읽기', '뜻'],
         ['準備', 'じゅんび', '준비'],
         ['約束', 'やくそく', '약속'],
         ['確認', 'かくにん', '확인'],
-        ['一生懸命', 'いっしょうけんめい', '열심히, 목숨을 걸고'],
         ['雰囲気', 'ふんいき', '분위기']
-      ];
-      const wsJp = XLSX.utils.aoa_to_sheet(jpRows);
-      XLSX.utils.book_append_sheet(wb, wsJp, '일본어 1단원');
+      ]);
+      XLSX.utils.book_append_sheet(wb, s3, '일본어 N3 - 1과');
 
       XLSX.writeFile(wb, 'words.xlsx');
-      showToast('다중 시트 샘플 words.xlsx 파일이 다운로드되었습니다.');
+      showToast('2단계 폴더 구조 샘플 words.xlsx가 다운로드되었습니다.');
     }
 
     // =========================================================================
-    // 4. 화면 갱신 및 단원 대시보드 (에빙하우스 SRS 상태 표시)
+    // 4. 단원/폴더 학습 상태 관리 (IDLE / ACTIVE / PAUSED / COMPLETED)
     // =========================================================================
-    function refreshAllViews() {
-      populateUnitSelects();
-      renderDashboard();
-      onStudyUnitChange();
-    }
-
-    function populateUnitSelects() {
-      const studySel = document.getElementById('studyUnitSelect');
-      const quizSel = document.getElementById('quizUnitSelect');
-      const prevStudy = studySel.value;
-      const prevQuiz = quizSel.value;
-
-      const optionsHtml = unitsData.map(u =>
-        `<option value="${escapeAttr(u.name)}">${escapeHtml(u.name)} (${u.lang} · ${u.words.length}단어)</option>`
-      ).join('');
-
-      studySel.innerHTML = optionsHtml;
-      quizSel.innerHTML = optionsHtml;
-
-      if (unitsData.some(u => u.name === prevStudy)) studySel.value = prevStudy;
-      if (unitsData.some(u => u.name === prevQuiz)) quizSel.value = prevQuiz;
-      selectedStudyUnit = studySel.value;
-    }
-
-    function setDashFilter(filter) {
-      dashFilter = filter;
-      document.querySelectorAll('.dfilter-btn').forEach(btn => {
-        if (btn.dataset.dfilter === filter) {
-          btn.className = 'dfilter-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold bg-white dark:bg-slate-700 text-indigo-600 dark:text-white shadow-sm transition';
-        } else {
-          btn.className = 'dfilter-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-slate-600 dark:text-slate-400 transition';
-        }
-      });
-      renderDashboard();
-    }
-
-    function getUnitSrsInfo(unitName) {
-      const prog = unitProgress[unitName] || { stage: 0, nextDue: null, lastStudied: null };
+    function getUnitState(unitId) {
+      const prog = unitProgress[unitId] || {
+        status: 'IDLE',
+        stage: 0,
+        nextDue: null,
+        lastStudied: null,
+        pausedAt: null
+      };
       const intervals = getActiveIntervals();
       const diff = diffDaysFromToday(prog.nextDue);
-      const isDue = prog.stage > 0 && diff !== null && diff <= 0;
+      const isDue = prog.status === 'ACTIVE' && diff !== null && diff <= 0;
       const isMastered = prog.stage >= intervals.length;
       return { ...prog, diff, isDue, isMastered, totalStages: intervals.length };
     }
 
-    function renderDashboard() {
-      const grid = document.getElementById('unitCardsGrid');
-      const presetObj = SRS_PRESETS[prefs.presetKey] || SRS_PRESETS.STANDARD;
-      document.getElementById('activePresetLabel').textContent = `${presetObj.name} (${getActiveIntervals().join('→')}일)`;
-
-      let dueUnits = [];
-      const enriched = unitsData.map(u => {
-        const srs = getUnitSrsInfo(u.name);
-        if (srs.isDue) dueUnits.push(u);
-        return { ...u, srs };
-      });
-
-      document.getElementById('dueCountBadge').textContent = dueUnits.length;
-
-      const titleEl = document.getElementById('dueSummaryTitle');
-      const subEl = document.getElementById('dueSummarySub');
-      if (dueUnits.length > 0) {
-        titleEl.textContent = `오늘 복습할 단원이 ${dueUnits.length}개 있습니다!`;
-        subEl.textContent = `복습 대상: ${dueUnits.map(u => u.name).join(', ')}`;
-      } else {
-        titleEl.textContent = '오늘 예정된 복습을 모두 완료했습니다! 🎉';
-        subEl.textContent = '새로운 단원을 학습하거나 자율 복습을 진행해 보세요.';
-      }
-
-      const filtered = enriched.filter(u => {
-        if (dashFilter === 'DUE') return u.srs.isDue;
-        if (dashFilter === 'NEW') return u.srs.stage === 0;
-        return true;
-      });
-
-      if (filtered.length === 0) {
-        grid.innerHTML = `<div class="col-span-full bg-white dark:bg-slate-800 rounded-2xl p-10 text-center text-slate-400 border border-slate-200 dark:border-slate-700">해당 조건의 단원이 없습니다.</div>`;
-        return;
-      }
-
-      grid.innerHTML = filtered.map(u => {
-        const { srs } = u;
-        let statusBadge = '';
-        let cardBorder = 'border-slate-200/80 dark:border-slate-700/80';
-
-        if (srs.stage === 0) {
-          statusBadge = `<span class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300">미학습</span>`;
-        } else if (srs.isDue) {
-          const overdueTxt = srs.diff === 0 ? '🔥 오늘 복습일 (D-Day)' : `🚨 ${Math.abs(srs.diff)}일 지남`;
-          statusBadge = `<span class="px-2.5 py-1 rounded-lg text-xs font-bold bg-rose-100 text-rose-700 dark:bg-rose-900/50 dark:text-rose-300">${overdueTxt}</span>`;
-          cardBorder = 'border-rose-300 dark:border-rose-700 ring-1 ring-rose-200 dark:ring-rose-800/50';
-        } else {
-          statusBadge = `<span class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-emerald-50 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300">D-${srs.diff} (${srs.nextDue})</span>`;
-        }
-
-        const langBadge = u.lang === '일본어'
-          ? 'bg-rose-50 text-rose-600 dark:bg-rose-900/30 dark:text-rose-300'
-          : 'bg-indigo-50 text-indigo-600 dark:bg-indigo-900/30 dark:text-indigo-300';
-
-        const stagePct = Math.min(100, Math.round((srs.stage / srs.totalStages) * 100));
-
-        return `
-          <div class="bg-white dark:bg-slate-800 rounded-2xl p-4 sm:p-5 shadow-sm border ${cardBorder} flex flex-col justify-between gap-4 transition">
-            <div>
-              <div class="flex items-center justify-between gap-2 mb-2">
-                <div class="flex items-center gap-1.5">
-                  <span class="px-2 py-0.5 rounded-md text-xs font-bold ${langBadge}">${u.lang}</span>
-                  <span class="text-xs text-slate-400 font-medium">${u.words.length}단어</span>
-                </div>
-                ${statusBadge}
-              </div>
-              <h3 class="text-lg font-bold text-slate-900 dark:text-white">${escapeHtml(u.name)}</h3>
-
-              <!-- 망각곡선 복습 단계 프로그레스 바 -->
-              <div class="mt-3">
-                <div class="flex justify-between text-[11px] text-slate-500 dark:text-slate-400 mb-1">
-                  <span>복습 단계: <strong>${srs.stage} / ${srs.totalStages}단계</strong> ${srs.isMastered ? '(장기 정착 완료)' : ''}</span>
-                  ${srs.lastStudied ? `<span>최근 학습: ${srs.lastStudied}</span>` : ''}
-                </div>
-                <div class="w-full h-1.5 bg-slate-100 dark:bg-slate-700 rounded-full overflow-hidden">
-                  <div class="h-full bg-indigo-600 transition-all" style="width: ${stagePct}%"></div>
-                </div>
-              </div>
-            </div>
-
-            <div class="grid grid-cols-2 gap-2 pt-1">
-              <button onclick="goToUnitStudy('${escapeAttr(u.name)}')" class="py-2.5 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-700 dark:hover:bg-slate-600 text-slate-800 dark:text-slate-100 text-xs sm:text-sm font-bold transition">
-                🎧 듣기 · 암기
-              </button>
-              <button onclick="goToUnitQuiz('${escapeAttr(u.name)}')" class="py-2.5 px-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-bold transition">
-                ✍️ 테스트 시작
-              </button>
-            </div>
-          </div>
-        `;
-      }).join('');
-    }
-
-    function goToUnitStudy(unitName) {
-      document.getElementById('studyUnitSelect').value = unitName;
-      onStudyUnitChange();
-      switchTab('study');
-    }
-
-    function goToUnitQuiz(unitName) {
-      document.getElementById('quizUnitSelect').value = unitName;
-      switchTab('quiz');
-    }
-
-    // =========================================================================
-    // 5. 에빙하우스 일정 업데이트 및 전체 일정 미루기
-    // =========================================================================
-    function advanceUnitSchedule(unitName) {
+    function setUnitStatus(unitId, newStatus, silent = false) {
+      const today = getTodayStr();
+      const prev = unitProgress[unitId] || { status: 'IDLE', stage: 0, nextDue: null, lastStudied: null, pausedAt: null };
       const intervals = getActiveIntervals();
-      const current = unitProgress[unitName] || { stage: 0, nextDue: null, lastStudied: null };
+
+      if (newStatus === 'ACTIVE') {
+        if (prev.status === 'PAUSED' && prev.pausedAt) {
+          // 일시 정지했던 일수만큼 복습 예정일을 뒤로 밀어 복습 폭탄 방지
+          const pausedDays = Math.max(0, diffDays(prev.pausedAt, today));
+          prev.nextDue = prev.nextDue ? addDaysToDateStr(prev.nextDue, pausedDays) : addDaysToDateStr(today, intervals[0]);
+          prev.pausedAt = null;
+          prev.status = 'ACTIVE';
+          if (!silent) showToast(`학습 재개! 정지 기간(${pausedDays}일)만큼 복습일이 자동 조정되었습니다.`);
+        } else {
+          prev.status = 'ACTIVE';
+          prev.pausedAt = null;
+          if (!prev.nextDue) {
+            prev.stage = Math.max(1, prev.stage);
+            prev.lastStudied = today;
+            prev.nextDue = addDaysToDateStr(today, intervals[0]);
+          }
+          if (!silent) showToast('학습을 시작했습니다! 복습 주기가 활성화됩니다.');
+        }
+      } else if (newStatus === 'PAUSED') {
+        prev.status = 'PAUSED';
+        prev.pausedAt = today;
+        if (!silent) showToast('단원 학습을 일시 정지했습니다. 재개 시 정지 기간만큼 일정이 자동 연장됩니다.');
+      } else if (newStatus === 'COMPLETED') {
+        prev.status = 'COMPLETED';
+        prev.pausedAt = null;
+        if (!silent) showToast('단원 학습을 종료(보관) 처리했습니다.');
+      } else if (newStatus === 'IDLE') {
+        prev.status = 'IDLE';
+        prev.stage = 0;
+        prev.nextDue = null;
+        prev.pausedAt = null;
+      }
+
+      unitProgress[unitId] = prev;
+      localStorage.setItem('vm_unit_progress_v2', JSON.stringify(unitProgress));
+      if (!silent) renderDashboard();
+    }
+
+    function setBulkFolderStatus(folder1, folder2, newStatus) {
+      const targets = unitsData.filter(u => u.folder1 === folder1 && (folder2 === null || u.folder2 === folder2));
+      if (!targets.length) return;
+      targets.forEach(u => setUnitStatus(u.id, newStatus, true));
+      renderDashboard();
+      const label = folder2 ? `${folder1} > ${folder2}` : folder1;
+      const actionMap = { ACTIVE: '일괄 학습 시작/재개', PAUSED: '일괄 일시 정지', COMPLETED: '일괄 학습 종료' };
+      showToast(`[${label}] ${targets.length}개 단원 ${actionMap[newStatus]} 완료!`);
+    }
+
+    function advanceUnitSchedule(unitId) {
+      const intervals = getActiveIntervals();
+      const current = unitProgress[unitId] || { status: 'ACTIVE', stage: 0, nextDue: null, lastStudied: null, pausedAt: null };
       const nextStage = Math.min(current.stage + 1, intervals.length);
       const daysToAdd = intervals[nextStage - 1] || intervals[intervals.length - 1];
       const today = getTodayStr();
 
-      unitProgress[unitName] = {
+      unitProgress[unitId] = {
+        status: 'ACTIVE',
         stage: nextStage,
         lastStudied: today,
-        nextDue: addDaysToDateStr(today, daysToAdd)
+        nextDue: addDaysToDateStr(today, daysToAdd),
+        pausedAt: null
       };
-      localStorage.setItem('vm_unit_progress', JSON.stringify(unitProgress));
+      localStorage.setItem('vm_unit_progress_v2', JSON.stringify(unitProgress));
       renderDashboard();
-      return { nextStage, daysToAdd, nextDue: unitProgress[unitName].nextDue };
+      return { nextStage, daysToAdd, nextDue: unitProgress[unitId].nextDue };
     }
 
     function postponeAllSchedules(days) {
@@ -982,28 +1015,386 @@
         return;
       }
       let shiftedCount = 0;
-      Object.keys(unitProgress).forEach(unitName => {
-        const item = unitProgress[unitName];
-        if (item && item.nextDue) {
+      Object.keys(unitProgress).forEach(unitId => {
+        const item = unitProgress[unitId];
+        if (item && item.status === 'ACTIVE' && item.nextDue) {
           item.nextDue = addDaysToDateStr(item.nextDue, days);
           shiftedCount++;
         }
       });
-      localStorage.setItem('vm_unit_progress', JSON.stringify(unitProgress));
+      localStorage.setItem('vm_unit_progress_v2', JSON.stringify(unitProgress));
       closeModal('postponeModal');
       renderDashboard();
       if (shiftedCount > 0) {
-        showToast(`진행 중인 ${shiftedCount}개 단원의 복습 예정일을 ${days}일 뒤로 미뤘습니다.`);
+        showToast(`학습 중인 ${shiftedCount}개 단원의 복습 예정일을 ${days}일 뒤로 미뤘습니다.`);
       } else {
-        showToast('아직 예약된 복습 일정이 없습니다. 먼저 단원 학습을 완료해 주세요.');
+        showToast('현재 학습 중인 단원이 없습니다. 먼저 단원의 [▶ 학습 시작]을 눌러주세요.');
       }
     }
 
     // =========================================================================
-    // 6. 탭 전환 & TTS 음성 합성
+    // 5. 대시보드 렌더링 (2단계 폴더 아코디언 + 상태 버튼)
+    // =========================================================================
+    function refreshAllViews() {
+      populateScopeSelectors();
+      renderDashboard();
+      onStudyScopeChange();
+    }
+
+    function populateScopeSelectors() {
+      const studySel = document.getElementById('studyScopeSelect');
+      const quizSel = document.getElementById('quizScopeTargetSelect');
+      const prevStudy = studySel.value;
+      const prevQuiz = quizSel.value;
+
+      const options = [];
+      options.push(`<option value="DUE">🔥 오늘 복습 필요한 단원 전체</option>`);
+
+      // 폴더별 그룹핑 옵션 생성
+      const f1Map = new Map();
+      unitsData.forEach(u => {
+        if (!f1Map.has(u.folder1)) f1Map.set(u.folder1, []);
+        f1Map.get(u.folder1).push(u);
+      });
+
+      f1Map.forEach((uList, f1) => {
+        const totalW = uList.reduce((acc, u) => acc + u.words.length, 0);
+        options.push(`<option value="F1::${escapeAttr(f1)}">📁 [폴더 전체] ${escapeHtml(f1)} (${uList.length}단원 · ${totalW}단어)</option>`);
+
+        const f2Set = new Set(uList.map(u => u.folder2).filter(Boolean));
+        f2Set.forEach(f2 => {
+          const subUnits = uList.filter(u => u.folder2 === f2);
+          const subW = subUnits.reduce((acc, u) => acc + u.words.length, 0);
+          options.push(`<option value="F2::${escapeAttr(f1)}::${escapeAttr(f2)}">  📂 [하위폴더] ${escapeHtml(f1)} > ${escapeHtml(f2)} (${subUnits.length}단원 · ${subW}단어)</option>`);
+        });
+
+        uList.forEach(u => {
+          const prefix = u.folder2 ? `    └ ${u.folder2} > ` : '  └ ';
+          options.push(`<option value="UNIT::${escapeAttr(u.id)}">${escapeHtml(prefix + u.displayTitle)} (${u.lang} · ${u.words.length}단어)</option>`);
+        });
+      });
+
+      const html = options.join('');
+      studySel.innerHTML = html;
+      quizSel.innerHTML = html;
+
+      if ([...studySel.options].some(o => o.value === prevStudy)) studySel.value = prevStudy;
+      else if (unitsData.length > 0) studySel.value = `UNIT::${unitsData[0].id}`;
+
+      if ([...quizSel.options].some(o => o.value === prevQuiz)) quizSel.value = prevQuiz;
+      else if (unitsData.length > 0) quizSel.value = `UNIT::${unitsData[0].id}`;
+
+      selectedStudyScope = studySel.value;
+    }
+
+    function getWordsByScope(scopeVal) {
+      if (!scopeVal) return [];
+      if (scopeVal === 'DUE') {
+        const dueUnits = unitsData.filter(u => getUnitState(u.id).isDue);
+        return dueUnits.flatMap(u => u.words);
+      }
+      if (scopeVal.startsWith('F1::')) {
+        const f1 = scopeVal.slice(4);
+        return unitsData.filter(u => u.folder1 === f1).flatMap(u => u.words);
+      }
+      if (scopeVal.startsWith('F2::')) {
+        const [, f1, f2] = scopeVal.split('::');
+        return unitsData.filter(u => u.folder1 === f1 && u.folder2 === f2).flatMap(u => u.words);
+      }
+      if (scopeVal.startsWith('UNIT::')) {
+        const id = scopeVal.slice(6);
+        const u = unitsData.find(x => x.id === id);
+        return u ? u.words : [];
+      }
+      return [];
+    }
+
+    function setDashFilter(filter) {
+      dashFilter = filter;
+      document.querySelectorAll('.dfilter-btn').forEach(btn => {
+        if (btn.dataset.dfilter === filter) {
+          btn.className = 'dfilter-btn px-2.5 py-1.5 rounded-lg text-xs font-bold bg-white dark:bg-slate-700 text-indigo-600 dark:text-white shadow-sm transition';
+        } else {
+          btn.className = 'dfilter-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-400 transition';
+        }
+      });
+      renderDashboard();
+    }
+
+    function toggleFolderKey(key) {
+      openFolders[key] = !openFolders[key];
+      localStorage.setItem('vm_open_folders', JSON.stringify(openFolders));
+      renderDashboard();
+    }
+
+    function toggleAllFolders(expand) {
+      Object.keys(openFolders).forEach(k => { openFolders[k] = expand; });
+      unitsData.forEach(u => {
+        openFolders[`F1::${u.folder1}`] = expand;
+        if (u.folder2) openFolders[`F2::${u.folder1}::${u.folder2}`] = expand;
+      });
+      localStorage.setItem('vm_open_folders', JSON.stringify(openFolders));
+      renderDashboard();
+    }
+
+    function renderDashboard() {
+      const container = document.getElementById('folderHierarchyContainer');
+      const presetObj = SRS_PRESETS[prefs.presetKey] || SRS_PRESETS.STANDARD;
+      document.getElementById('activePresetLabel').textContent = `${presetObj.name} (${getActiveIntervals().join('→')}일)`;
+
+      let cntAll = 0, cntDue = 0, cntActive = 0, cntIdlePaused = 0, cntCompleted = 0;
+      const dueUnits = [];
+
+      const enriched = unitsData.map(u => {
+        const srs = getUnitState(u.id);
+        cntAll++;
+        if (srs.isDue) { cntDue++; dueUnits.push(u); }
+        if (srs.status === 'ACTIVE') cntActive++;
+        if (srs.status === 'IDLE' || srs.status === 'PAUSED') cntIdlePaused++;
+        if (srs.status === 'COMPLETED') cntCompleted++;
+        return { ...u, srs };
+      });
+
+      document.getElementById('cnt-ALL').textContent = cntAll;
+      document.getElementById('cnt-DUE').textContent = cntDue;
+      document.getElementById('cnt-ACTIVE').textContent = cntActive;
+      document.getElementById('cnt-IDLE_PAUSED').textContent = cntIdlePaused;
+      document.getElementById('cnt-COMPLETED').textContent = cntCompleted;
+
+      // 상단 요약 배너 갱신
+      const titleEl = document.getElementById('dueSummaryTitle');
+      const subEl = document.getElementById('dueSummarySub');
+      const dueAllBtn = document.getElementById('dueStudyAllBtn');
+      if (dueUnits.length > 0) {
+        titleEl.textContent = `오늘 복습할 단원이 ${dueUnits.length}개 있습니다!`;
+        subEl.textContent = `복습 대상: ${dueUnits.slice(0, 4).map(u => u.displayTitle).join(', ')}${dueUnits.length > 4 ? ` 외 ${dueUnits.length - 4}개` : ''}`;
+        dueAllBtn.classList.remove('hidden');
+      } else {
+        titleEl.textContent = cntActive > 0 ? '오늘 예정된 복습을 모두 마쳤습니다! 🎉' : '시작할 단어장의 [▶ 학습 시작] 버튼을 눌러보세요!';
+        subEl.textContent = '아직 시작하지 않은 과목이나 시험 기간 교재는 대기/일시 정지 상태로 관리할 수 있습니다.';
+        dueAllBtn.classList.add('hidden');
+      }
+
+      // 필터 적용
+      const filteredUnits = enriched.filter(u => {
+        if (dashFilter === 'DUE') return u.srs.isDue;
+        if (dashFilter === 'ACTIVE') return u.srs.status === 'ACTIVE';
+        if (dashFilter === 'IDLE_PAUSED') return u.srs.status === 'IDLE' || u.srs.status === 'PAUSED';
+        if (dashFilter === 'COMPLETED') return u.srs.status === 'COMPLETED';
+        return true;
+      });
+
+      if (filteredUnits.length === 0) {
+        container.innerHTML = `<div class="bg-white dark:bg-slate-800 rounded-2xl p-10 text-center text-slate-400 border border-slate-200 dark:border-slate-700">해당 상태의 단원이 없습니다.</div>`;
+        return;
+      }
+
+      // 1단계 폴더 그룹핑
+      const f1Groups = new Map();
+      filteredUnits.forEach(u => {
+        if (!f1Groups.has(u.folder1)) f1Groups.set(u.folder1, []);
+        f1Groups.get(u.folder1).push(u);
+      });
+
+      let html = '';
+      f1Groups.forEach((f1Units, f1Name) => {
+        const f1Key = `F1::${f1Name}`;
+        const isF1Open = Boolean(openFolders[f1Key]);
+        const dueInF1 = f1Units.filter(u => u.srs.isDue).length;
+        const activeInF1 = f1Units.filter(u => u.srs.status === 'ACTIVE').length;
+
+        html += `
+          <div class="bg-white dark:bg-slate-800 rounded-3xl border border-slate-200/90 dark:border-slate-700/90 shadow-sm overflow-hidden">
+            <!-- 1단계 폴더 헤더 -->
+            <div onclick="toggleFolderKey('${escapeAttr(f1Key)}')" class="p-4 sm:px-5 sm:py-4 bg-slate-50/90 dark:bg-slate-800/95 hover:bg-slate-100/80 dark:hover:bg-slate-700/50 cursor-pointer flex flex-wrap items-center justify-between gap-2 transition select-none">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <span class="text-lg transition-transform duration-200 ${isF1Open ? 'rotate-90' : ''}">▶</span>
+                <span class="text-xl">${isF1Open ? '📂' : '📁'}</span>
+                <div class="min-w-0">
+                  <div class="flex flex-wrap items-center gap-2">
+                    <h3 class="font-bold text-base sm:text-lg text-slate-900 dark:text-white truncate">${escapeHtml(f1Name)}</h3>
+                    <span class="text-xs font-semibold px-2 py-0.5 rounded-full bg-slate-200/80 dark:bg-slate-700 text-slate-600 dark:text-slate-300">${f1Units.length}개 단원</span>
+                    ${dueInF1 > 0 ? `<span class="text-xs font-bold px-2 py-0.5 rounded-full bg-rose-100 text-rose-700 dark:bg-rose-900/50 dark:text-rose-300">🔥 복습 ${dueInF1}</span>` : ''}
+                    ${activeInF1 > 0 ? `<span class="text-xs font-semibold px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-700 dark:bg-indigo-900/50 dark:text-indigo-300">학습 중 ${activeInF1}</span>` : ''}
+                  </div>
+                </div>
+              </div>
+
+              <!-- 폴더 단위 일괄 상태 제어 버튼 -->
+              <div onclick="event.stopPropagation()" class="flex items-center gap-1">
+                <button onclick="setBulkFolderStatus('${escapeAttr(f1Name)}', null, 'ACTIVE')" class="px-2.5 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-300 text-[11px] font-bold transition" title="폴더 내 모든 단원 학습 시작/재개">▶ 전체 시작</button>
+                <button onclick="setBulkFolderStatus('${escapeAttr(f1Name)}', null, 'PAUSED')" class="px-2.5 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-300 text-[11px] font-bold transition" title="폴더 내 모든 단원 일시 정지">⏸ 전체 정지</button>
+                <button onclick="setBulkFolderStatus('${escapeAttr(f1Name)}', null, 'COMPLETED')" class="px-2.5 py-1 rounded-lg bg-slate-200/80 hover:bg-slate-300 dark:bg-slate-700 text-slate-700 dark:text-slate-300 text-[11px] font-bold transition" title="폴더 내 모든 단원 학습 종료">⏹ 종료</button>
+              </div>
+            </div>
+
+            <!-- 폴더 내부 콘텐츠 -->
+            <div class="${isF1Open ? 'block' : 'hidden'} p-3.5 sm:p-4 border-t border-slate-100 dark:border-slate-700/80 space-y-3">
+              ${renderFolderInnerContent(f1Name, f1Units)}
+            </div>
+          </div>
+        `;
+      });
+
+      container.innerHTML = html;
+    }
+
+    function renderFolderInnerContent(f1Name, f1Units) {
+      // 하위 폴더(folder2)가 없는 단원들과 있는 단원들 분리
+      const directUnits = f1Units.filter(u => !u.folder2);
+      const subMap = new Map();
+      f1Units.filter(u => u.folder2).forEach(u => {
+        if (!subMap.has(u.folder2)) subMap.set(u.folder2, []);
+        subMap.get(u.folder2).push(u);
+      });
+
+      let innerHtml = '';
+
+      if (directUnits.length > 0) {
+        innerHtml += `<div class="grid grid-cols-1 md:grid-cols-2 gap-3">${directUnits.map(renderUnitCard).join('')}</div>`;
+      }
+
+      subMap.forEach((subUnits, f2Name) => {
+        const f2Key = `F2::${f1Name}::${f2Name}`;
+        const isF2Open = Boolean(openFolders[f2Key]);
+        const dueInF2 = subUnits.filter(u => u.srs.isDue).length;
+
+        innerHtml += `
+          <div class="rounded-2xl border border-slate-200/80 dark:border-slate-700/80 bg-slate-50/40 dark:bg-slate-900/30 overflow-hidden">
+            <div onclick="toggleFolderKey('${escapeAttr(f2Key)}')" class="px-3.5 py-2.5 bg-slate-100/70 dark:bg-slate-700/40 hover:bg-slate-100 dark:hover:bg-slate-700/70 cursor-pointer flex flex-wrap items-center justify-between gap-2 select-none">
+              <div class="flex items-center gap-2">
+                <span class="text-xs transition-transform ${isF2Open ? 'rotate-90' : ''}">▶</span>
+                <span>📂</span>
+                <span class="font-bold text-sm text-slate-800 dark:text-slate-100">${escapeHtml(f2Name)}</span>
+                <span class="text-[11px] text-slate-500">(${subUnits.length}단원)</span>
+                ${dueInF2 > 0 ? `<span class="text-[11px] font-bold px-1.5 py-0.5 rounded bg-rose-100 text-rose-700 dark:bg-rose-900/50 dark:text-rose-300">복습 ${dueInF2}</span>` : ''}
+              </div>
+              <div onclick="event.stopPropagation()" class="flex items-center gap-1">
+                <button onclick="setBulkFolderStatus('${escapeAttr(f1Name)}', '${escapeAttr(f2Name)}', 'ACTIVE')" class="px-2 py-0.5 rounded bg-emerald-100/80 dark:bg-emerald-900/40 text-emerald-700 dark:text-emerald-300 text-[11px] font-bold">▶ 시작</button>
+                <button onclick="setBulkFolderStatus('${escapeAttr(f1Name)}', '${escapeAttr(f2Name)}', 'PAUSED')" class="px-2 py-0.5 rounded bg-amber-100/80 dark:bg-amber-900/40 text-amber-700 dark:text-amber-300 text-[11px] font-bold">⏸ 정지</button>
+                <button onclick="setBulkFolderStatus('${escapeAttr(f1Name)}', '${escapeAttr(f2Name)}', 'COMPLETED')" class="px-2 py-0.5 rounded bg-slate-200 dark:bg-slate-600 text-slate-700 dark:text-slate-200 text-[11px] font-bold">⏹ 종료</button>
+              </div>
+            </div>
+            <div class="${isF2Open ? 'grid' : 'hidden'} grid-cols-1 md:grid-cols-2 gap-3 p-3">
+              ${subUnits.map(renderUnitCard).join('')}
+            </div>
+          </div>
+        `;
+      });
+
+      return innerHtml;
+    }
+
+    function renderUnitCard(u) {
+      const { srs } = u;
+      let statusBadge = '';
+      let cornerControls = '';
+      let cardStyle = 'bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700';
+
+      if (srs.status === 'IDLE') {
+        statusBadge = `<span class="px-2 py-0.5 rounded-md text-[11px] font-semibold bg-slate-100 dark:bg-slate-700 text-slate-500">대기 중</span>`;
+        cornerControls = `
+          <button onclick="setUnitStatus('${escapeAttr(u.id)}', 'ACTIVE')" class="px-2.5 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-bold shadow-sm transition">▶ 학습 시작</button>
+        `;
+        cardStyle = 'bg-slate-50/70 dark:bg-slate-800/60 border-slate-200/70 dark:border-slate-700/60 opacity-90';
+      } else if (srs.status === 'ACTIVE') {
+        if (srs.isDue) {
+          const dTxt = srs.diff === 0 ? '🔥 오늘 복습일' : `🚨 ${Math.abs(srs.diff)}일 지남`;
+          statusBadge = `<span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-rose-100 text-rose-700 dark:bg-rose-900/50 dark:text-rose-300">${dTxt}</span>`;
+          cardStyle = 'bg-white dark:bg-slate-800 border-rose-300 dark:border-rose-700 ring-1 ring-rose-200 dark:ring-rose-800/50';
+        } else {
+          statusBadge = `<span class="px-2 py-0.5 rounded-md text-[11px] font-semibold bg-emerald-50 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300">학습 중 · D-${srs.diff}</span>`;
+        }
+        cornerControls = `
+          <button onclick="setUnitStatus('${escapeAttr(u.id)}', 'PAUSED')" class="px-2 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 dark:bg-amber-900/40 text-amber-700 dark:text-amber-300 text-[11px] font-bold transition" title="시험 기간 등 학습 일시 정지">⏸ 멈춤</button>
+          <button onclick="setUnitStatus('${escapeAttr(u.id)}', 'COMPLETED')" class="px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-300 text-[11px] font-bold transition" title="학습 종료 및 보관">⏹ 종료</button>
+        `;
+      } else if (srs.status === 'PAUSED') {
+        statusBadge = `<span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-amber-100 text-amber-800 dark:bg-amber-900/50 dark:text-amber-300">⏸ 일시 정지됨</span>`;
+        cornerControls = `
+          <button onclick="setUnitStatus('${escapeAttr(u.id)}', 'ACTIVE')" class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold transition">▶ 학습 재개</button>
+          <button onclick="setUnitStatus('${escapeAttr(u.id)}', 'COMPLETED')" class="px-2 py-1 rounded-lg bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 text-[11px] font-bold transition">⏹ 종료</button>
+        `;
+        cardStyle = 'bg-amber-50/30 dark:bg-slate-800/70 border-amber-200/80 dark:border-amber-800/40';
+      } else if (srs.status === 'COMPLETED') {
+        statusBadge = `<span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-slate-200 text-slate-700 dark:bg-slate-700 dark:text-slate-300">⏹ 학습 종료</span>`;
+        cornerControls = `
+          <button onclick="setUnitStatus('${escapeAttr(u.id)}', 'ACTIVE')" class="px-2.5 py-1 rounded-lg bg-slate-200 hover:bg-slate-300 dark:bg-slate-700 text-slate-700 dark:text-slate-200 text-[11px] font-bold transition">🔄 다시 학습</button>
+        `;
+        cardStyle = 'bg-slate-100/70 dark:bg-slate-900/50 border-slate-200/70 dark:border-slate-800 opacity-75';
+      }
+
+      const langBadge = u.lang === '일본어'
+        ? 'bg-rose-50 text-rose-600 dark:bg-rose-900/30 dark:text-rose-300'
+        : 'bg-indigo-50 text-indigo-600 dark:bg-indigo-900/30 dark:text-indigo-300';
+
+      const stagePct = Math.min(100, Math.round((srs.stage / srs.totalStages) * 100));
+
+      return `
+        <div class="rounded-2xl p-4 border ${cardStyle} flex flex-col justify-between gap-3 transition">
+          <div>
+            <!-- 카드 상단 모서리 상태 배지 및 시작/멈춤/종료 버튼 -->
+            <div class="flex items-start justify-between gap-2 mb-2">
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span class="px-2 py-0.5 rounded text-[11px] font-bold ${langBadge}">${u.lang}</span>
+                ${statusBadge}
+              </div>
+              <div class="flex items-center gap-1 shrink-0">
+                ${cornerControls}
+              </div>
+            </div>
+
+            <div class="flex items-baseline justify-between gap-2">
+              <h4 class="text-base sm:text-lg font-bold text-slate-900 dark:text-white">${escapeHtml(u.displayTitle)}</h4>
+              <span class="text-xs text-slate-400 shrink-0">${u.words.length}단어</span>
+            </div>
+
+            <!-- 복습 단계 바 -->
+            <div class="mt-2.5">
+              <div class="flex justify-between text-[11px] text-slate-500 dark:text-slate-400 mb-1">
+                <span>복습 회차: <strong>${srs.stage} / ${srs.totalStages}단계</strong></span>
+                <span>${srs.nextDue && srs.status === 'ACTIVE' ? `예정일: ${srs.nextDue}` : (srs.pausedAt ? `정지일: ${srs.pausedAt}` : '')}</span>
+              </div>
+              <div class="w-full h-1.5 bg-slate-100 dark:bg-slate-700 rounded-full overflow-hidden">
+                <div class="h-full bg-indigo-600 transition-all" style="width: ${stagePct}%"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2 pt-1">
+            <button onclick="openUnitInStudy('${escapeAttr(u.id)}')" class="py-2 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-700 dark:hover:bg-slate-600 text-slate-800 dark:text-slate-100 text-xs font-bold transition">
+              🃏 암기 · 듣기
+            </button>
+            <button onclick="openUnitInQuiz('${escapeAttr(u.id)}')" class="py-2 px-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition">
+              ✍️ 테스트 시작
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    function openUnitInStudy(unitId) {
+      document.getElementById('studyScopeSelect').value = `UNIT::${unitId}`;
+      onStudyScopeChange();
+      switchTab('study');
+    }
+
+    function openUnitInQuiz(unitId) {
+      document.getElementById('quizScopeTargetSelect').value = `UNIT::${unitId}`;
+      switchTab('quiz');
+    }
+
+    function startDueUnitsQuiz() {
+      document.getElementById('quizScopeTargetSelect').value = 'DUE';
+      switchTab('quiz');
+      startQuiz();
+    }
+
+    // =========================================================================
+    // 6. 탭 전환 & 브라우저 TTS
     // =========================================================================
     function switchTab(tab) {
-      stopAutoPlay();
+      stopAllAutoPlay();
       currentTab = tab;
       ['dashboard', 'study', 'quiz', 'settings'].forEach(t => {
         const view = document.getElementById(`view-${t}`);
@@ -1056,164 +1447,65 @@
       window.speechSynthesis.speak(utter);
     }
 
-    function updateTtsRate(val) {
-      ttsRate = parseFloat(val);
-    }
+    function updateTtsRate(val) { ttsRate = parseFloat(val); }
 
     // =========================================================================
-    // 7. [탭 2] 듣기 · 암기 카드
+    // 7. [탭 2] 암기 · 듣기 (플래시카드 + 목록 + AI 심층 학습)
     // =========================================================================
-    function getSelectedStudyWords() {
-      const unitObj = unitsData.find(u => u.name === selectedStudyUnit);
-      return unitObj ? unitObj.words : [];
-    }
-
-    function onStudyUnitChange() {
-      stopAutoPlay();
-      selectedStudyUnit = document.getElementById('studyUnitSelect').value;
-      renderStudyWordList();
-      fcList = [...getSelectedStudyWords()];
+    function onStudyScopeChange() {
+      stopAllAutoPlay();
+      selectedStudyScope = document.getElementById('studyScopeSelect').value;
+      const words = getWordsByScope(selectedStudyScope);
+      fcList = [...words];
       fcIdx = 0;
       fcFlipped = false;
+      document.getElementById('fcAiDeepContainer').classList.add('hidden');
       renderFlashcard();
+      renderStudyWordList(words);
     }
 
     function setStudySubMode(mode) {
-      stopAutoPlay();
+      stopAllAutoPlay();
       studySubMode = mode;
-      document.getElementById('studySubView-list').classList.toggle('hidden', mode !== 'list');
-      document.getElementById('studySubView-list').classList.toggle('flex', mode === 'list');
       document.getElementById('studySubView-card').classList.toggle('hidden', mode !== 'card');
       document.getElementById('studySubView-card').classList.toggle('flex', mode === 'card');
+      document.getElementById('studySubView-list').classList.toggle('hidden', mode !== 'list');
+      document.getElementById('studySubView-list').classList.toggle('flex', mode === 'list');
 
-      document.getElementById('subMode-list').className = mode === 'list'
+      document.getElementById('subMode-card').className = mode === 'card'
         ? 'px-3 py-1.5 rounded-lg text-xs font-bold bg-white dark:bg-slate-600 text-indigo-600 dark:text-white shadow-sm'
         : 'px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-300';
-      document.getElementById('subMode-card').className = mode === 'card'
+      document.getElementById('subMode-list').className = mode === 'list'
         ? 'px-3 py-1.5 rounded-lg text-xs font-bold bg-white dark:bg-slate-600 text-indigo-600 dark:text-white shadow-sm'
         : 'px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-300';
 
       if (mode === 'card') renderFlashcard();
     }
 
-    function toggleBlur(type) {
-      if (type === 'reading') {
-        blurReading = !blurReading;
-        document.getElementById('btnBlurReading').textContent = `읽기 가리기: ${blurReading ? 'ON' : 'OFF'}`;
-      } else {
-        blurMeaning = !blurMeaning;
-        document.getElementById('btnBlurMeaning').textContent = `뜻 가리기: ${blurMeaning ? 'ON' : 'OFF'}`;
-      }
-      renderStudyWordList();
-    }
-
-    function renderStudyWordList() {
-      const words = getSelectedStudyWords();
-      const container = document.getElementById('studyWordList');
-      if (!words.length) {
-        container.innerHTML = `<div class="bg-white dark:bg-slate-800 p-8 rounded-2xl text-center text-slate-400">단어가 없습니다.</div>`;
-        return;
-      }
-
-      container.innerHTML = words.map((w, i) => {
-        const starred = wrongWordIds.has(w.id);
-        return `
-          <div id="srow-${i}" class="bg-white dark:bg-slate-800 rounded-2xl p-4 shadow-sm border border-slate-200/80 dark:border-slate-700/80 flex items-center justify-between gap-3 transition">
-            <div class="flex items-center gap-3 min-w-0 flex-1">
-              <button onclick="speakText('${escapeAttr(w.word)}', '${w.lang}')" class="shrink-0 w-11 h-11 rounded-2xl bg-indigo-50 hover:bg-indigo-100 dark:bg-indigo-900/40 text-indigo-600 dark:text-indigo-300 flex items-center justify-center text-lg transition">
-                🔊
-              </button>
-              <div class="min-w-0 flex-1">
-                <div class="flex flex-wrap items-baseline gap-x-2.5">
-                  <span class="text-lg sm:text-xl font-bold text-slate-900 dark:text-white break-all">${escapeHtml(w.word)}</span>
-                  ${w.reading ? `<span onclick="this.classList.remove('blur-sm')" class="text-xs sm:text-sm text-slate-500 cursor-pointer ${blurReading ? 'blur-sm select-none' : ''}">${escapeHtml(w.reading)}</span>` : ''}
-                </div>
-                <p onclick="this.classList.remove('blur-sm')" class="text-sm sm:text-base text-slate-600 dark:text-slate-300 mt-1 cursor-pointer ${blurMeaning ? 'blur-sm select-none' : ''}">
-                  ${escapeHtml(w.meaning)}
-                </p>
-              </div>
-            </div>
-            <button onclick="toggleStarWord('${escapeAttr(w.id)}')" class="p-2 text-lg">${starred ? '⭐' : '<span class="text-slate-300 dark:text-slate-600">☆</span>'}</button>
-          </div>
-        `;
-      }).join('');
-    }
-
-    function toggleStarWord(id) {
-      if (wrongWordIds.has(id)) wrongWordIds.delete(id);
-      else wrongWordIds.add(id);
-      localStorage.setItem('vm_wrong_ids', JSON.stringify([...wrongWordIds]));
-      renderStudyWordList();
-      updateCardStarBtn();
-    }
-
-    function toggleAutoPlay() {
-      if (isAutoPlaying) {
-        stopAutoPlay();
-      } else {
-        const words = getSelectedStudyWords();
-        if (!words.length) return;
-        isAutoPlaying = true;
-        autoPlayIdx = 0;
-        document.getElementById('autoPlayIcon').textContent = '⏹️';
-        document.getElementById('autoPlayText').textContent = '연속 듣기 중지';
-        document.getElementById('autoPlayBtn').classList.replace('bg-indigo-600', 'bg-rose-600');
-        playNextAutoItem();
-      }
-    }
-
-    function playNextAutoItem() {
-      const words = getSelectedStudyWords();
-      if (!isAutoPlaying || autoPlayIdx >= words.length) {
-        stopAutoPlay();
-        return;
-      }
-      document.querySelectorAll('[id^="srow-"]').forEach(el => el.classList.remove('ring-2', 'ring-indigo-500'));
-      const row = document.getElementById(`srow-${autoPlayIdx}`);
-      if (row) {
-        row.classList.add('ring-2', 'ring-indigo-500');
-        row.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-      }
-      const item = words[autoPlayIdx];
-      speakText(item.word, item.lang, () => {
-        if (!isAutoPlaying) return;
-        autoPlayTimer = setTimeout(() => {
-          autoPlayIdx++;
-          playNextAutoItem();
-        }, 700);
-      });
-    }
-
-    function stopAutoPlay() {
-      isAutoPlaying = false;
-      clearTimeout(autoPlayTimer);
-      if ('speechSynthesis' in window) window.speechSynthesis.cancel();
-      document.querySelectorAll('[id^="srow-"]').forEach(el => el.classList.remove('ring-2', 'ring-indigo-500'));
-      const btn = document.getElementById('autoPlayBtn');
-      if (btn) {
-        document.getElementById('autoPlayIcon').textContent = '▶️';
-        document.getElementById('autoPlayText').textContent = '단원 전체 연속 듣기';
-        btn.classList.replace('bg-rose-600', 'bg-indigo-600');
-      }
-    }
-
-    // 플래시카드 제어
     function renderFlashcard() {
       const inner = document.getElementById('flashcardInner');
       inner.classList.remove('rotate-y-180');
       fcFlipped = false;
-      if (!fcList.length) return;
+      document.getElementById('fcAiDeepContainer').classList.add('hidden');
+
+      if (!fcList.length) {
+        document.getElementById('fcProgress').textContent = '0 / 0';
+        document.getElementById('fcWord').textContent = '단어가 없습니다';
+        document.getElementById('fcMeaning').textContent = '-';
+        return;
+      }
 
       const item = fcList[fcIdx];
       document.getElementById('fcProgress').textContent = `${fcIdx + 1} / ${fcList.length}`;
       document.getElementById('fcLangBadge').textContent = item.lang;
+      document.getElementById('fcUnitFront').textContent = item.unitTitle;
+      document.getElementById('fcUnitBack').textContent = item.unitTitle;
       document.getElementById('fcWord').textContent = item.word;
-      document.getElementById('fcUnitBack').textContent = item.unit;
       document.getElementById('fcReading').textContent = item.reading || '';
       document.getElementById('fcMeaning').textContent = item.meaning;
       updateCardStarBtn();
 
-      if (prefs.autoSpeak && currentTab === 'study' && studySubMode === 'card') {
+      if (prefs.autoSpeak && currentTab === 'study' && studySubMode === 'card' && !isAutoPlaying) {
         speakText(item.word, item.lang);
       }
     }
@@ -1221,8 +1513,7 @@
     function updateCardStarBtn() {
       if (!fcList.length) return;
       const starred = wrongWordIds.has(fcList[fcIdx].id);
-      const btn = document.getElementById('fcStarBtn');
-      btn.textContent = starred ? '⭐ 오답/중요 해제' : '☆ 오답/중요 표시';
+      document.getElementById('fcStarBtn').textContent = starred ? '⭐ 중요 해제' : '☆ 중요 표시';
     }
 
     function flipFlashcard() {
@@ -1254,13 +1545,329 @@
       showToast('카드 순서를 섞었습니다.');
     }
 
-    function startQuizForSelectedStudyUnit() {
-      document.getElementById('quizUnitSelect').value = selectedStudyUnit;
+    // 카드 자동 연속 재생 (앞면 발음 -> 뒤집기 -> 다음 카드)
+    function toggleCardAutoPlay() {
+      if (isAutoPlaying) {
+        stopAllAutoPlay();
+        return;
+      }
+      if (!fcList.length) return;
+      isAutoPlaying = true;
+      const btn = document.getElementById('fcAutoPlayBtn');
+      btn.textContent = '⏹️ 연속 재생 중지';
+      btn.className = 'px-3 py-1.5 rounded-xl bg-rose-600 text-white font-bold text-xs';
+      runCardAutoStep();
+    }
+
+    function runCardAutoStep() {
+      if (!isAutoPlaying || !fcList.length) return;
+      renderFlashcard();
+      const item = fcList[fcIdx];
+      speakText(item.word, item.lang, () => {
+        if (!isAutoPlaying) return;
+        autoPlayTimer = setTimeout(() => {
+          if (!isAutoPlaying) return;
+          flipFlashcard();
+          autoPlayTimer = setTimeout(() => {
+            if (!isAutoPlaying) return;
+            if (fcIdx + 1 < fcList.length) {
+              fcIdx++;
+              runCardAutoStep();
+            } else {
+              stopAllAutoPlay();
+              showToast('모든 카드 자동 재생을 마쳤습니다.');
+            }
+          }, 1400);
+        }, 700);
+      });
+    }
+
+    // 전체 목록 서브모드
+    function toggleBlur(type) {
+      if (type === 'reading') {
+        blurReading = !blurReading;
+        document.getElementById('btnBlurReading').textContent = `읽기 가리기: ${blurReading ? 'ON' : 'OFF'}`;
+      } else {
+        blurMeaning = !blurMeaning;
+        document.getElementById('btnBlurMeaning').textContent = `뜻 가리기: ${blurMeaning ? 'ON' : 'OFF'}`;
+      }
+      renderStudyWordList(getWordsByScope(selectedStudyScope));
+    }
+
+    function renderStudyWordList(words) {
+      const container = document.getElementById('studyWordList');
+      if (!words || !words.length) {
+        container.innerHTML = `<div class="bg-white dark:bg-slate-800 p-8 rounded-2xl text-center text-slate-400">표시할 단어가 없습니다.</div>`;
+        return;
+      }
+
+      container.innerHTML = words.map((w, i) => {
+        const starred = wrongWordIds.has(w.id);
+        return `
+          <div id="srow-${i}" class="bg-white dark:bg-slate-800 rounded-2xl p-4 shadow-sm border border-slate-200/80 dark:border-slate-700/80 flex items-center justify-between gap-2.5 transition">
+            <div class="flex items-center gap-3 min-w-0 flex-1">
+              <button onclick="speakText('${escapeAttr(w.word)}', '${w.lang}')" class="shrink-0 w-10 h-10 rounded-xl bg-indigo-50 hover:bg-indigo-100 dark:bg-indigo-900/40 text-indigo-600 dark:text-indigo-300 flex items-center justify-center text-base transition">
+                🔊
+              </button>
+              <div class="min-w-0 flex-1">
+                <div class="flex flex-wrap items-baseline gap-x-2">
+                  <span class="text-base sm:text-lg font-bold text-slate-900 dark:text-white break-all">${escapeHtml(w.word)}</span>
+                  ${w.reading ? `<span onclick="this.classList.remove('blur-sm')" class="text-xs text-slate-500 cursor-pointer ${blurReading ? 'blur-sm select-none' : ''}">${escapeHtml(w.reading)}</span>` : ''}
+                </div>
+                <p onclick="this.classList.remove('blur-sm')" class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 mt-0.5 cursor-pointer ${blurMeaning ? 'blur-sm select-none' : ''}">
+                  ${escapeHtml(w.meaning)}
+                </p>
+              </div>
+            </div>
+            <div class="flex items-center gap-1 shrink-0">
+              <button onclick="openAiDeepModalForWord('${escapeAttr(w.word)}', '${w.lang}', '${escapeAttr(w.meaning)}')" class="px-2.5 py-1.5 rounded-xl bg-violet-50 hover:bg-violet-100 dark:bg-violet-900/40 text-violet-700 dark:text-violet-300 text-[11px] font-bold transition">✨ AI</button>
+              <button onclick="toggleStarWord('${escapeAttr(w.id)}')" class="p-1.5 text-base">${starred ? '⭐' : '<span class="text-slate-300 dark:text-slate-600">☆</span>'}</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function toggleStarWord(id) {
+      if (wrongWordIds.has(id)) wrongWordIds.delete(id);
+      else wrongWordIds.add(id);
+      localStorage.setItem('vm_wrong_ids', JSON.stringify([...wrongWordIds]));
+      renderStudyWordList(getWordsByScope(selectedStudyScope));
+      updateCardStarBtn();
+    }
+
+    function toggleListAutoPlay() {
+      if (isAutoPlaying) {
+        stopAllAutoPlay();
+        return;
+      }
+      const words = getWordsByScope(selectedStudyScope);
+      if (!words.length) return;
+      isAutoPlaying = true;
+      listAutoIdx = 0;
+      document.getElementById('listAutoPlayIcon').textContent = '⏹️';
+      document.getElementById('listAutoPlayText').textContent = '연속 듣기 중지';
+      document.getElementById('listAutoPlayBtn').classList.replace('bg-indigo-600', 'bg-rose-600');
+      runListAutoStep(words);
+    }
+
+    function runListAutoStep(words) {
+      if (!isAutoPlaying || listAutoIdx >= words.length) {
+        stopAllAutoPlay();
+        return;
+      }
+      document.querySelectorAll('[id^="srow-"]').forEach(el => el.classList.remove('ring-2', 'ring-indigo-500'));
+      const row = document.getElementById(`srow-${listAutoIdx}`);
+      if (row) {
+        row.classList.add('ring-2', 'ring-indigo-500');
+        row.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }
+      const item = words[listAutoIdx];
+      speakText(item.word, item.lang, () => {
+        if (!isAutoPlaying) return;
+        autoPlayTimer = setTimeout(() => {
+          listAutoIdx++;
+          runListAutoStep(words);
+        }, 700);
+      });
+    }
+
+    function stopAllAutoPlay() {
+      isAutoPlaying = false;
+      clearTimeout(autoPlayTimer);
+      if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+      document.querySelectorAll('[id^="srow-"]').forEach(el => el.classList.remove('ring-2', 'ring-indigo-500'));
+
+      const fcBtn = document.getElementById('fcAutoPlayBtn');
+      if (fcBtn) {
+        fcBtn.textContent = '▶️ 자동 연속 재생';
+        fcBtn.className = 'px-3 py-1.5 rounded-xl bg-indigo-50 text-indigo-700 dark:bg-indigo-900/40 dark:text-indigo-300 font-bold text-xs';
+      }
+      const listBtn = document.getElementById('listAutoPlayBtn');
+      if (listBtn) {
+        document.getElementById('listAutoPlayIcon').textContent = '▶️';
+        document.getElementById('listAutoPlayText').textContent = '목록 전체 연속 듣기';
+        listBtn.classList.replace('bg-rose-600', 'bg-indigo-600');
+      }
+    }
+
+    function startQuizFromCurrentStudyScope() {
+      document.getElementById('quizScopeTargetSelect').value = selectedStudyScope;
       switchTab('quiz');
     }
 
     // =========================================================================
-    // 8. [탭 3] 실전 테스트 (뜻 / 스펠링 / 혼합 출제 & 순서 선택 & 채점)
+    // 8. ✨ AI 심층 학습 엔진 (실생활 예문 + 불규칙 동사/복수형 + 핵심 어원)
+    // =========================================================================
+    function openAiDeepLearnForCurrentCard() {
+      if (!fcList.length) return;
+      const item = fcList[fcIdx];
+      const box = document.getElementById('fcAiDeepContainer');
+      box.classList.remove('hidden');
+      renderAiDeepPanelInto(box, item.word, item.lang, item.meaning);
+    }
+
+    function openAiDeepModalForWord(word, lang, meaning) {
+      document.getElementById('aiModalTitle').textContent = `✨ AI 심층 학습 — ${word}`;
+      openModal('aiDeepModal');
+      renderAiDeepPanelInto(document.getElementById('aiModalBody'), word, lang, meaning);
+    }
+
+    async function renderAiDeepPanelInto(containerEl, word, lang, meaning) {
+      const cacheKey = `${lang}:${word.toLowerCase()}`;
+      if (aiDeepCache[cacheKey]) {
+        containerEl.innerHTML = buildAiDeepHtml(word, lang, aiDeepCache[cacheKey], true);
+        return;
+      }
+
+      if (!prefs.geminiKey) {
+        containerEl.innerHTML = `
+          <div class="p-4 rounded-2xl bg-amber-50 dark:bg-amber-900/30 border border-amber-200 dark:border-amber-800 text-xs sm:text-sm text-amber-900 dark:text-amber-200 flex flex-col gap-2">
+            <p class="font-bold">🔑 Gemini API 키가 필요합니다</p>
+            <p>상단 <strong>[⚙️ 복습 주기 · 설정]</strong> 탭에서 Gemini API 키를 입력하면 AI가 실생활 예문(TTS 포함), 불규칙 동사 3단 변화/불규칙 복수형, 핵심 어원과 연관 단어를 자동 분석해 줍니다.</p>
+            <button onclick="closeModal('aiDeepModal'); switchTab('settings');" class="self-start px-3 py-1.5 rounded-xl bg-amber-600 text-white text-xs font-bold">설정으로 이동 →</button>
+          </div>
+        `;
+        return;
+      }
+
+      containerEl.innerHTML = `
+        <div class="p-5 rounded-2xl bg-violet-50/70 dark:bg-violet-900/20 border border-violet-200 dark:border-violet-800 text-center text-xs sm:text-sm text-violet-800 dark:text-violet-200 animate-pulse">
+          🤖 AI가 <strong>"${escapeHtml(word)}"</strong>의 실생활 예문, 불규칙 문법 변화, 핵심 어원을 분석하는 중입니다...
+        </div>
+      `;
+
+      try {
+        const result = await fetchAiDeepAnalysis(word, lang, meaning);
+        aiDeepCache[cacheKey] = result;
+        localStorage.setItem('vm_ai_deep_cache', JSON.stringify(aiDeepCache));
+        containerEl.innerHTML = buildAiDeepHtml(word, lang, result, false);
+      } catch (err) {
+        containerEl.innerHTML = `
+          <div class="p-4 rounded-2xl bg-rose-50 dark:bg-rose-900/30 border border-rose-200 dark:border-rose-800 text-xs sm:text-sm text-rose-700 dark:text-rose-300">
+            ❌ AI 분석 중 오류가 발생했습니다. API 키가 올바른지 확인해 주세요. (${escapeHtml(err.message)})
+          </div>
+        `;
+      }
+    }
+
+    async function fetchAiDeepAnalysis(word, lang, meaning) {
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(prefs.geminiKey)}`;
+      const prompt = `당신은 ${lang} 전문 어학 튜터입니다.
+다음 단어를 학습자용으로 심층 분석해 정확한 JSON으로만 응답하세요.
+단어: "${word}"
+언어: "${lang}"
+기본 뜻: "${meaning}"
+
+작성 규칙:
+1. examples: 실생활에서 자주 쓰이는 자연스러운 ${lang} 예문 2개. 일본어인 경우 reading에 전체 문장의 히라가나 읽기를 적고, 영어면 reading은 빈 문자열("")로 두세요. ko에는 자연스러운 한국어 번역을 적으세요.
+2. irregular:
+   - 영어 불규칙 동사(예: arise -> arose -> arisen)인 경우 hasIrregular: true, type: "불규칙 동사 3단 변화", forms: "원형 - 과거형 - 과거분사형 (발음)"
+   - 영어 불규칙 복수형 명사(예: phenomenon -> phenomena, child -> children)인 경우 hasIrregular: true, type: "명사 불규칙 복수형", forms: "단수형 → 복수형"
+   - 일본어 불규칙 활용 동사(する, くる 등)인 경우 hasIrregular: true, type: "불규칙 활용", forms: "주요 활용형"
+   - 규칙 변화 단어이거나 해당 없으면 반드시 hasIrregular: false, type: "", forms: "" 로 설정하세요.
+3. etymology:
+   - 영어는 접두사·어근·접미사 분석(예: "pre-(미리) + dict(말하다) → 미리 말하다"), 일본어는 핵심 한자의 음독/훈독 및 자원 풀이.
+   - relatedWords: 같은 어원(어근) 또는 같은 핵심 한자가 쓰인 중요 필수 단어 2~3개 배열 [{ "word": "단어", "meaning": "한국어 뜻" }].
+
+JSON 스키마:
+{
+  "examples": [
+    { "sentence": "", "reading": "", "ko": "" }
+  ],
+  "irregular": {
+    "hasIrregular": false,
+    "type": "",
+    "forms": ""
+  },
+  "etymology": {
+    "breakdown": "",
+    "relatedWords": [
+      { "word": "", "meaning": "" }
+    ]
+  }
+}`;
+
+      const res = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          contents: [{ parts: [{ text: prompt }] }],
+          generationConfig: { temperature: 0.2, responseMimeType: 'application/json' }
+        })
+      });
+
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const data = await res.json();
+      const text = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+      if (!text) throw new Error('응답 데이터 없음');
+      return JSON.parse(text);
+    }
+
+    function buildAiDeepHtml(word, lang, data, isCached) {
+      const examplesHtml = (data.examples || []).map((ex, idx) => `
+        <div class="p-3 rounded-xl bg-white dark:bg-slate-800 border border-slate-200/70 dark:border-slate-700/70 flex items-start justify-between gap-2.5">
+          <div class="space-y-0.5">
+            <p class="text-sm font-bold text-slate-900 dark:text-white leading-snug">${idx + 1}. ${escapeHtml(ex.sentence)}</p>
+            ${ex.reading ? `<p class="text-[11px] text-slate-400">${escapeHtml(ex.reading)}</p>` : ''}
+            <p class="text-xs text-slate-600 dark:text-slate-300">${escapeHtml(ex.ko)}</p>
+          </div>
+          <button type="button" onclick="speakText('${escapeAttr(ex.sentence)}', '${lang}')" class="shrink-0 p-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 dark:bg-indigo-900/40 text-indigo-600 dark:text-indigo-300 text-xs transition" title="예문 발음 듣기">
+            🔊
+          </button>
+        </div>
+      `).join('');
+
+      const irrHtml = (data.irregular && data.irregular.hasIrregular && data.irregular.forms)
+        ? `
+          <div class="p-3 rounded-xl bg-amber-50 dark:bg-amber-900/30 border border-amber-200 dark:border-amber-800">
+            <p class="text-xs font-extrabold text-amber-800 dark:text-amber-300">⚠️ ${escapeHtml(data.irregular.type || '불규칙 변화 주의')}</p>
+            <p class="text-sm font-bold text-amber-950 dark:text-amber-100 mt-0.5">${escapeHtml(data.irregular.forms)}</p>
+          </div>
+        `
+        : '';
+
+      const relatedHtml = (data.etymology?.relatedWords || []).map(rw => `
+        <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white dark:bg-slate-800 border border-violet-200/80 dark:border-violet-800/60 text-xs">
+          <strong class="text-violet-700 dark:text-violet-300">${escapeHtml(rw.word)}</strong>
+          <span class="text-slate-500 dark:text-slate-400">(${escapeHtml(rw.meaning)})</span>
+        </span>
+      `).join('');
+
+      return `
+        <div class="p-4 rounded-2xl bg-violet-50/60 dark:bg-violet-950/30 border border-violet-200/80 dark:border-violet-800/50 text-left flex flex-col gap-3">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-extrabold text-violet-700 dark:text-violet-300">✨ AI 심층 학습 노트</span>
+            <span class="text-[10px] text-slate-400">${isCached ? '저장된 캐시 불러옴' : 'Gemini AI 생성'}</span>
+          </div>
+
+          ${irrHtml}
+
+          <div class="space-y-2">
+            <p class="text-xs font-bold text-slate-600 dark:text-slate-300">📖 실생활 예문 & 원어민 듣기</p>
+            ${examplesHtml}
+          </div>
+
+          ${data.etymology && data.etymology.breakdown ? `
+            <div class="p-3 rounded-xl bg-white/80 dark:bg-slate-800/80 border border-violet-100 dark:border-slate-700 space-y-2">
+              <div>
+                <p class="text-xs font-bold text-violet-700 dark:text-violet-300">🧬 핵심 어원 · 문자 풀이</p>
+                <p class="text-xs sm:text-sm text-slate-700 dark:text-slate-200 mt-0.5">${escapeHtml(data.etymology.breakdown)}</p>
+              </div>
+              ${relatedHtml ? `
+                <div>
+                  <p class="text-[11px] font-semibold text-slate-500 mb-1">🔗 같은 어원이 사용된 주요 단어</p>
+                  <div class="flex flex-wrap gap-1.5">${relatedHtml}</div>
+                </div>
+              ` : ''}
+            </div>
+          ` : ''}
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 9. [탭 3] 실전 테스트 (유형/순서 선택 + 채점 + AI 심층 학습 버튼)
     // =========================================================================
     function shuffleArray(arr) {
       const copy = [...arr];
@@ -1272,21 +1879,19 @@
     }
 
     function startQuiz(overrideWords = null) {
-      const unitName = document.getElementById('quizUnitSelect').value;
-      const scope = document.getElementById('quizScopeSelect').value;
+      const scopeVal = document.getElementById('quizScopeTargetSelect').value;
+      const wordFilter = document.getElementById('quizWordFilterSelect').value;
       const mode = document.getElementById('quizModeSelect').value;
       const order = document.getElementById('quizOrderSelect').value;
 
-      const unitObj = unitsData.find(u => u.name === unitName);
-      if (!unitObj) return;
-
-      let pool = overrideWords || [...unitObj.words];
-      if (!overrideWords && scope === 'WRONG') {
+      let pool = overrideWords || getWordsByScope(scopeVal);
+      if (!overrideWords && wordFilter === 'WRONG') {
         pool = pool.filter(w => wrongWordIds.has(w.id));
-        if (pool.length === 0) {
-          showToast('이 단원에 오답/별표 표시된 단어가 없습니다.');
-          return;
-        }
+      }
+
+      if (!pool.length) {
+        showToast('테스트할 단어가 없습니다. 범위나 필터를 확인해 주세요.');
+        return;
       }
 
       if (order === 'RANDOM') {
@@ -1302,7 +1907,7 @@
       });
 
       quiz = {
-        unitName,
+        scopeValue: scopeVal,
         questions,
         index: 0,
         score: 0,
@@ -1328,39 +1933,31 @@
     }
 
     function renderCurrentQuizQuestion() {
-      const q = quiz.questions[quiz.index];
-      const { item, qType } = q;
+      const { item, qType } = quiz.questions[quiz.index];
       quiz.answered = false;
 
       const pct = Math.round(((quiz.index + 1) / quiz.questions.length) * 100);
       document.getElementById('qProgressText').textContent = `${quiz.index + 1} / ${quiz.questions.length}`;
       document.getElementById('qProgressBar').style.width = `${pct}%`;
       document.getElementById('qLangBadge').textContent = item.lang;
-      document.getElementById('qUnitLabel').textContent = item.unit;
+      document.getElementById('qUnitLabel').textContent = item.unitTitle;
       document.getElementById('qHintDisplay').classList.add('hidden');
+      document.getElementById('qAiDeepContainer').classList.add('hidden');
 
       const badge = document.getElementById('qTypeBadge');
       const mainPrompt = document.getElementById('qPromptMain');
-      const subPrompt = document.getElementById('qPromptSub');
       const input = document.getElementById('qAnswerInput');
 
       if (qType === 'MEANING') {
         badge.textContent = '💡 단어 → 뜻 맞추기 (유사 뜻 인정)';
         badge.className = 'px-2.5 py-1 rounded-lg text-xs font-bold bg-emerald-50 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300';
         mainPrompt.textContent = item.word;
-        if (item.reading) {
-          subPrompt.textContent = `읽기: ${item.reading}`;
-          subPrompt.classList.add('hidden'); // 힌트 버튼으로 열 수 있게 초기 숨김
-        } else {
-          subPrompt.classList.add('hidden');
-        }
         input.placeholder = '한국어 뜻을 입력하세요';
         if (prefs.autoSpeak) speakText(item.word, item.lang);
       } else {
         badge.textContent = '🔤 뜻 → 스펠링 맞추기 (100% 일치)';
         badge.className = 'px-2.5 py-1 rounded-lg text-xs font-bold bg-indigo-50 text-indigo-700 dark:bg-indigo-900/40 dark:text-indigo-300';
         mainPrompt.textContent = item.meaning;
-        subPrompt.classList.add('hidden');
         input.placeholder = `${item.lang} 철자(스펠링)를 정확히 입력하세요`;
       }
 
@@ -1423,11 +2020,9 @@
       let reason = '';
 
       if (qType === 'SPELLING') {
-        // 스펠링은 100% 정확해야 정답
         isCorrect = userVal.toLowerCase() === item.word.trim().toLowerCase();
         reason = isCorrect ? '스펠링 100% 일치' : '철자가 정확히 일치하지 않습니다';
       } else {
-        // 뜻 체크는 유사 뜻 인정 + 선택형 AI 판별
         const localRes = evaluateKoreanMeaning(userVal, item.meaning);
         isCorrect = localRes.isCorrect;
         reason = localRes.reason;
@@ -1447,12 +2042,19 @@
       const fb = document.getElementById('qFeedbackBox');
       fb.classList.remove('hidden');
 
+      const aiBtnHtml = `<button type="button" onclick="triggerQuizAiDeepLearn()" class="px-2.5 py-1.5 rounded-xl bg-violet-600 hover:bg-violet-700 text-white text-xs font-bold transition">✨ AI 예문·문법·어원</button>`;
+
       if (isCorrect) {
         quiz.score++;
         fb.className = 'p-4 rounded-2xl text-sm bg-emerald-50 dark:bg-emerald-900/30 border border-emerald-200 dark:border-emerald-800 text-emerald-800 dark:text-emerald-200';
         fb.innerHTML = `
-          <p class="font-bold text-base">🎉 정답입니다! ${reason ? `<span class="text-xs font-normal opacity-80">(${escapeHtml(reason)})</span>` : ''}</p>
-          <p class="mt-1"><strong>${escapeHtml(item.word)}</strong> ${item.reading ? `(${escapeHtml(item.reading)})` : ''} — ${escapeHtml(item.meaning)}</p>
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <p class="font-bold text-base">🎉 정답입니다! ${reason ? `<span class="text-xs font-normal opacity-80">(${escapeHtml(reason)})</span>` : ''}</p>
+              <p class="mt-1"><strong>${escapeHtml(item.word)}</strong> ${item.reading ? `(${escapeHtml(item.reading)})` : ''} — ${escapeHtml(item.meaning)}</p>
+            </div>
+            ${aiBtnHtml}
+          </div>
         `;
       } else {
         quiz.wrongItems.push(item);
@@ -1461,14 +2063,17 @@
 
         fb.className = 'p-4 rounded-2xl text-sm bg-rose-50 dark:bg-rose-900/30 border border-rose-200 dark:border-rose-800 text-rose-800 dark:text-rose-200';
         fb.innerHTML = `
-          <div class="flex items-start justify-between gap-2">
+          <div class="flex flex-wrap items-start justify-between gap-2">
             <div>
               <p class="font-bold text-base">❌ 오답입니다</p>
               <p class="mt-1">입력: <span class="line-through">${escapeHtml(userVal)}</span></p>
               <p class="mt-0.5">정답: <strong class="text-base underline">${qType === 'SPELLING' ? escapeHtml(item.word) : escapeHtml(item.meaning)}</strong></p>
-              <p class="text-xs opacity-80 mt-1">전체 정보: ${escapeHtml(item.word)} ${item.reading ? `(${escapeHtml(item.reading)})` : ''} — ${escapeHtml(item.meaning)}</p>
+              <p class="text-xs opacity-80 mt-1">전체: ${escapeHtml(item.word)} ${item.reading ? `(${escapeHtml(item.reading)})` : ''} — ${escapeHtml(item.meaning)}</p>
             </div>
-            ${qType === 'MEANING' ? `<button type="button" onclick="overrideAsCorrect()" class="shrink-0 px-2.5 py-1.5 rounded-xl bg-white dark:bg-slate-800 border border-rose-300 dark:border-rose-700 text-xs font-bold text-rose-700 dark:text-rose-300 hover:bg-rose-100">정답으로 인정</button>` : ''}
+            <div class="flex flex-col gap-1.5 shrink-0">
+              ${aiBtnHtml}
+              ${qType === 'MEANING' ? `<button type="button" onclick="overrideAsCorrect()" class="px-2.5 py-1.5 rounded-xl bg-white dark:bg-slate-800 border border-rose-300 dark:border-rose-700 text-xs font-bold text-rose-700 dark:text-rose-300 hover:bg-rose-100">정답으로 인정</button>` : ''}
+            </div>
           </div>
         `;
       }
@@ -1478,6 +2083,14 @@
       btn.textContent = quiz.index + 1 < quiz.questions.length ? '다음 문제 (Enter) →' : '테스트 결과 및 복습 예약 →';
       btn.className = 'w-full py-3.5 rounded-2xl bg-slate-800 dark:bg-slate-600 hover:bg-slate-900 text-white font-bold text-base shadow-sm transition';
       btn.focus();
+    }
+
+    function triggerQuizAiDeepLearn() {
+      const q = quiz.questions[quiz.index];
+      if (!q) return;
+      const box = document.getElementById('qAiDeepContainer');
+      box.classList.remove('hidden');
+      renderAiDeepPanelInto(box, q.item.word, q.item.lang, q.item.meaning);
     }
 
     function overrideAsCorrect() {
@@ -1497,7 +2110,7 @@
         .replace(/\([^)]*\)/g, '')
         .replace(/[~～·•]/g, '')
         .replace(/\s+/g, '')
-        .replace(/(하다|되다|시키다|스럽다|적인|적|의|을|를|이|가|에|로|으로)$/g, '')
+        .replace(/(하다|되다|시키다|스럽다|적인|적|이다|의|을|를|이|가|에|로|으로)$/g, '')
         .toLowerCase();
     }
 
@@ -1555,32 +2168,39 @@ JSON으로만 답하세요: {"correct": true/false, "reason": "15자 이내 짧�
 
       const pct = Math.round((quiz.score / quiz.questions.length) * 100);
       const passed = pct >= 80;
+
+      // 테스트에 포함된 단원 목록 추출
+      const testedUnitIds = [...new Set(quiz.questions.map(q => q.item.unitId))];
       let scheduleMsg = '';
 
       if (passed) {
-        const res = advanceUnitSchedule(quiz.unitName);
+        let lastRes = null;
+        testedUnitIds.forEach(uid => { lastRes = advanceUnitSchedule(uid); });
         scheduleMsg = `
           <div class="p-4 rounded-2xl bg-indigo-50 dark:bg-indigo-900/30 border border-indigo-200 dark:border-indigo-800 text-indigo-800 dark:text-indigo-200 text-xs sm:text-sm">
-            <p class="font-bold">🧠 에빙하우스 복습 단계 승급! (${res.nextStage}단계)</p>
-            <p class="mt-1"><strong>${res.daysToAdd}일 뒤 (${res.nextDue})</strong>에 다음 복습이 자동 예약되었습니다.</p>
+            <p class="font-bold">🧠 에빙하우스 복습 일정 업데이트 완료! (${testedUnitIds.length}개 단원)</p>
+            <p class="mt-1">다음 복습 예정일: <strong>${lastRes.nextDue} (${lastRes.daysToAdd}일 뒤)</strong></p>
           </div>
         `;
       } else {
         scheduleMsg = `
           <div class="p-4 rounded-2xl bg-amber-50 dark:bg-amber-900/30 border border-amber-200 dark:border-amber-800 text-amber-800 dark:text-amber-200 text-xs sm:text-sm">
             <p class="font-bold">정답률 80% 이상 달성 시 다음 복습 단계로 승급합니다.</p>
-            <button onclick="manualAdvanceUnit('${escapeAttr(quiz.unitName)}')" class="mt-2 px-3 py-1.5 rounded-xl bg-amber-600 text-white text-xs font-bold">그래도 학습 완료 처리 및 복습 예약</button>
+            <button onclick="manualAdvanceTestedUnits()" class="mt-2 px-3 py-1.5 rounded-xl bg-amber-600 text-white text-xs font-bold">그래도 학습 완료 처리 및 복습 예약</button>
           </div>
         `;
       }
 
       const wrongListHtml = quiz.wrongItems.length > 0
-        ? `<div class="text-left bg-slate-50 dark:bg-slate-900/50 rounded-2xl p-4 max-h-48 overflow-y-auto space-y-1.5 border border-slate-200 dark:border-slate-700">
+        ? `<div class="text-left bg-slate-50 dark:bg-slate-900/50 rounded-2xl p-4 max-h-52 overflow-y-auto space-y-1.5 border border-slate-200 dark:border-slate-700">
             <p class="text-xs font-bold text-rose-500">틀린 단어 (${quiz.wrongItems.length}개)</p>
             ${quiz.wrongItems.map(w => `
-              <div class="flex justify-between text-xs sm:text-sm py-1 border-b border-slate-200/50 dark:border-slate-700/50 last:border-0">
-                <span class="font-bold">${escapeHtml(w.word)} ${w.reading ? `(${escapeHtml(w.reading)})` : ''}</span>
-                <span class="text-slate-500">${escapeHtml(w.meaning)}</span>
+              <div class="flex items-center justify-between gap-2 text-xs sm:text-sm py-1 border-b border-slate-200/50 dark:border-slate-700/50 last:border-0">
+                <div>
+                  <span class="font-bold">${escapeHtml(w.word)}</span> ${w.reading ? `<span class="text-xs text-slate-400">(${escapeHtml(w.reading)})</span>` : ''}
+                  <span class="text-slate-500 ml-1.5">${escapeHtml(w.meaning)}</span>
+                </div>
+                <button onclick="openAiDeepModalForWord('${escapeAttr(w.word)}', '${w.lang}', '${escapeAttr(w.meaning)}')" class="shrink-0 px-2 py-0.5 rounded bg-violet-100 dark:bg-violet-900/50 text-violet-700 dark:text-violet-300 text-[11px] font-bold">✨ AI</button>
               </div>
             `).join('')}
           </div>`
@@ -1588,7 +2208,7 @@ JSON으로만 답하세요: {"correct": true/false, "reason": "15자 이내 짧�
 
       sumPanel.innerHTML = `
         <div class="text-4xl">${passed ? '🏆' : '💪'}</div>
-        <h3 class="text-xl sm:text-2xl font-bold">${escapeHtml(quiz.unitName)} 테스트 결과</h3>
+        <h3 class="text-xl sm:text-2xl font-bold">테스트 완료 결과</h3>
         <div class="text-3xl sm:text-4xl font-extrabold text-indigo-600 dark:text-indigo-400">
           ${quiz.score} <span class="text-lg font-medium text-slate-400">/ ${quiz.questions.length} (${pct}%)</span>
         </div>
@@ -1596,14 +2216,15 @@ JSON으로만 답하세요: {"correct": true/false, "reason": "15자 이내 짧�
         ${wrongListHtml}
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-2">
           ${quiz.wrongItems.length > 0 ? `<button onclick="retryQuizWrongOnly()" class="py-3 rounded-2xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-sm">틀린 문제만 다시 풀기</button>` : ''}
-          <button onclick="abortQuiz()" class="py-3 rounded-2xl bg-slate-800 dark:bg-slate-600 text-white font-bold text-sm ${quiz.wrongItems.length === 0 ? 'sm:col-span-2' : ''}">단원 설정으로 돌아가기</button>
+          <button onclick="abortQuiz()" class="py-3 rounded-2xl bg-slate-800 dark:bg-slate-600 text-white font-bold text-sm ${quiz.wrongItems.length === 0 ? 'sm:col-span-2' : ''}">테스트 설정으로 돌아가기</button>
         </div>
       `;
     }
 
-    function manualAdvanceUnit(unitName) {
-      const res = advanceUnitSchedule(unitName);
-      showToast(`${res.nextStage}단계 승급! 다음 복습일: ${res.nextDue}`);
+    function manualAdvanceTestedUnits() {
+      const testedUnitIds = [...new Set(quiz.questions.map(q => q.item.unitId))];
+      testedUnitIds.forEach(uid => advanceUnitSchedule(uid));
+      showToast(`${testedUnitIds.length}개 단원의 다음 복습 일정이 예약되었습니다.`);
       abortQuiz();
       switchTab('dashboard');
     }
@@ -1613,11 +2234,10 @@ JSON으로만 답하세요: {"correct": true/false, "reason": "15자 이내 짧�
     }
 
     // =========================================================================
-    // 9. [탭 4] 복습 주기 및 환경 설정
+    // 10. [탭 4] 설정, 백업/복원, 유틸리티
     // =========================================================================
     function syncSettingsUI() {
-      const radios = document.querySelectorAll('input[name="srsPreset"]');
-      radios.forEach(r => { r.checked = r.value === prefs.presetKey; });
+      document.querySelectorAll('input[name="srsPreset"]').forEach(r => { r.checked = r.value === prefs.presetKey; });
       document.getElementById('customIntervalBox').classList.toggle('hidden', prefs.presetKey !== 'CUSTOM');
       document.getElementById('customIntervalBox').classList.toggle('flex', prefs.presetKey === 'CUSTOM');
       document.getElementById('customIntervalInput').value = prefs.customIntervals.join(', ');
@@ -1627,8 +2247,8 @@ JSON으로만 답하세요: {"correct": true/false, "reason": "15자 이내 짧�
 
       const aiBadge = document.getElementById('aiBadgeQuiz');
       if (prefs.geminiKey) {
-        aiBadge.textContent = '✨ AI 유의어 채점 ON';
-        aiBadge.className = 'text-[11px] px-2.5 py-1 rounded-full bg-indigo-100 dark:bg-indigo-900/50 text-indigo-700 dark:text-indigo-300 font-bold';
+        aiBadge.textContent = '✨ AI 심층학습 · 유의어 ON';
+        aiBadge.className = 'text-[11px] px-2.5 py-1 rounded-full bg-violet-100 dark:bg-violet-900/50 text-violet-700 dark:text-violet-300 font-bold';
       } else {
         aiBadge.textContent = '유연 채점 모드';
         aiBadge.className = 'text-[11px] px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-700 text-slate-500 font-semibold';
@@ -1646,7 +2266,7 @@ JSON으로만 답하세요: {"correct": true/false, "reason": "15자 이내 짧�
     function saveCustomIntervals() {
       const raw = document.getElementById('customIntervalInput').value;
       const nums = raw.split(',').map(s => parseInt(s.trim(), 10)).filter(n => !isNaN(n) && n > 0);
-      if (nums.length === 0) {
+      if (!nums.length) {
         showToast('1 이상의 숫자를 쉼표로 구분해 입력하세요. (예: 1, 2, 5, 10)');
         return;
       }
@@ -1665,19 +2285,65 @@ JSON으로만 답하세요: {"correct": true/false, "reason": "15자 이내 짧�
       showToast('설정이 저장되었습니다.');
     }
 
+    function exportProgressJson() {
+      const payload = {
+        exportedAt: new Date().toISOString(),
+        unitProgress,
+        wrongWordIds: [...wrongWordIds],
+        prefs
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `vocabmaster_backup_${getTodayStr()}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('학습 진도 백업 파일이 저장되었습니다.');
+    }
+
+    function importProgressJson(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        try {
+          const data = JSON.parse(e.target.result);
+          if (data.unitProgress) {
+            unitProgress = data.unitProgress;
+            localStorage.setItem('vm_unit_progress_v2', JSON.stringify(unitProgress));
+          }
+          if (Array.isArray(data.wrongWordIds)) {
+            wrongWordIds = new Set(data.wrongWordIds);
+            localStorage.setItem('vm_wrong_ids', JSON.stringify([...wrongWordIds]));
+          }
+          if (data.prefs) {
+            prefs = { ...prefs, ...data.prefs };
+            localStorage.setItem('vm_srs_preset', prefs.presetKey);
+            localStorage.setItem('vm_custom_intervals', JSON.stringify(prefs.customIntervals));
+            localStorage.setItem('vm_auto_speak', prefs.autoSpeak);
+            localStorage.setItem('vm_gemini_key', prefs.geminiKey);
+          }
+          syncSettingsUI();
+          refreshAllViews();
+          showToast('백업 파일에서 학습 진도를 복원했습니다!');
+        } catch (err) {
+          showToast('올바른 백업 JSON 파일이 아닙니다.');
+        }
+      };
+      reader.readAsText(file);
+      event.target.value = '';
+    }
+
     function resetAllProgress() {
       unitProgress = {};
       wrongWordIds.clear();
-      localStorage.removeItem('vm_unit_progress');
+      localStorage.removeItem('vm_unit_progress_v2');
       localStorage.removeItem('vm_wrong_ids');
-      renderDashboard();
-      renderStudyWordList();
-      showToast('모든 복습 단계 및 오답 기록이 초기화되었습니다.');
+      refreshAllViews();
+      showToast('모든 학습 상태 및 복습 기록이 초기화되었습니다.');
     }
 
-    // =========================================================================
-    // 10. 모달, 단축키, 유틸리티
-    // =========================================================================
     function openModal(id) { document.getElementById(id).classList.remove('hidden'); }
     function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
 
@@ -1686,7 +2352,7 @@ JSON으로만 답하세요: {"correct": true/false, "reason": "15자 이내 짧�
       document.getElementById('toastMessage').textContent = msg;
       box.classList.remove('opacity-0');
       clearTimeout(window._toastTimer);
-      window._toastTimer = setTimeout(() => box.classList.add('opacity-0'), 2800);
+      window._toastTimer = setTimeout(() => box.classList.add('opacity-0'), 3000);
     }
 
     function bindKeyboardShortcuts() {
