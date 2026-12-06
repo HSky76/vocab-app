@@ -1751,21 +1751,52 @@
       }
     }
 
-    async function fetchAiDeepAnalysis(word, lang, meaning) {
-const cleanKey = (prefs.geminiKey || '').trim();
-      const listRes = await fetch('https://generativelanguage.googleapis.com/v1beta/models', {
+    // Gemini API 공통 호출 함수: API 키, 모델 선택, 오류 메시지를 통합 처리합니다.
+    async function callGeminiAPI(prompt, temperature = 0.2) {
+      const cleanKey = (prefs.geminiKey || '').trim();
+      if (!cleanKey) throw new Error('Gemini API 키가 비어 있습니다. 설정에서 API 키를 입력해 주세요.');
+
+      const apiBase = 'https://generativelanguage.googleapis.com/v1beta';
+      const listRes = await fetch(`${apiBase}/models?pageSize=1000`, {
         headers: { 'x-goog-api-key': cleanKey }
       });
-      if (!listRes.ok) throw new Error(`HTTP ${listRes.status}`);
-      const listData = await listRes.json();
-      const validModel = (listData.models || []).find(m =>
-        m.supportedGenerationMethods?.includes('generateContent') && /flash/i.test(m.name)
-      ) || (listData.models || []).find(m =>
-        m.supportedGenerationMethods?.includes('generateContent')
-      );
-      if (!validModel) throw new Error('HTTP 404');
-      const modelPath = validModel.name.startsWith('models/') ? validModel.name : `models/${validModel.name}`;
-      const url = `https://generativelanguage.googleapis.com/v1beta/${modelPath}:generateContent?key=${encodeURIComponent(cleanKey)}`;
+      if (!listRes.ok) {
+        let detail = '';
+        try { const e = await listRes.json(); detail = e.error?.message || ''; } catch (_) {}
+        throw new Error(`모델 목록 조회 실패 (HTTP ${listRes.status})${detail ? ': ' + detail : ''}`);
+      }
+
+      const models = (await listRes.json()).models || [];
+      const model = models.find(m => m.supportedGenerationMethods?.includes('generateContent') && /flash/i.test(m.name))
+        || models.find(m => m.supportedGenerationMethods?.includes('generateContent'));
+      if (!model) throw new Error('generateContent를 지원하는 Gemini 모델이 없습니다. API 사용 설정과 키 권한을 확인해 주세요.');
+
+      const modelPath = model.name.startsWith('models/') ? model.name : `models/${model.name}`;
+      const res = await fetch(`${apiBase}/${modelPath}:generateContent`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'x-goog-api-key': cleanKey },
+        body: JSON.stringify({
+          contents: [{ parts: [{ text: prompt }] }],
+          generationConfig: { temperature, responseMimeType: 'application/json' }
+        })
+      });
+      if (!res.ok) {
+        let detail = '';
+        try { const e = await res.json(); detail = e.error?.message || ''; } catch (_) {}
+        throw new Error(`Gemini 요청 실패 (HTTP ${res.status})${detail ? ': ' + detail : ''}`);
+      }
+
+      const data = await res.json();
+      const parts = data?.candidates?.[0]?.content?.parts || [];
+      const responseText = parts.map(part => part.text || '').join('').trim();
+      if (!responseText) {
+        const reason = data?.promptFeedback?.blockReason || data?.candidates?.[0]?.finishReason;
+        throw new Error(reason ? `Gemini가 응답을 생성하지 않았습니다. (${reason})` : 'Gemini 응답 데이터가 비어 있습니다.');
+      }
+      return responseText;
+    }
+
+    async function fetchAiDeepAnalysis(word, lang, meaning) {
       const prompt = `당신은 ${lang} 전문 어학 튜터입니다.
 다음 단어를 학습자용으로 심층 분석해 정확한 JSON으로만 응답하세요.
 단어: "${word}"
@@ -1800,21 +1831,12 @@ JSON 스키마:
     ]
   }
 }`;
-
-      const res = await fetch(url, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          contents: [{ parts: [{ text: prompt }] }],
-          generationConfig: { temperature: 0.2, responseMimeType: 'application/json' }
-        })
-      });
-
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      const data = await res.json();
-      const text = data?.candidates?.[0]?.content?.parts?.[0]?.text;
-      if (!text) throw new Error('응답 데이터 없음');
-      return JSON.parse(text);
+      const responseText = await callGeminiAPI(prompt, 0.2);
+      try {
+        return JSON.parse(responseText.replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/, ''));
+      } catch (e) {
+        throw new Error('AI 응답을 JSON으로 해석하지 못했습니다: ' + e.message);
+      }
     }
 
     function buildAiDeepHtml(word, lang, data, isCached) {
@@ -2145,42 +2167,17 @@ JSON 스키마:
 
     async function evaluateWithGemini(word, lang, correctMeaning, userAnswer) {
       try {
-const cleanKey = (prefs.geminiKey || '').trim();
-      const listRes = await fetch('https://generativelanguage.googleapis.com/v1beta/models', {
-        headers: { 'x-goog-api-key': cleanKey }
-      });
-      if (!listRes.ok) throw new Error(`HTTP ${listRes.status}`);
-      const listData = await listRes.json();
-      const validModel = (listData.models || []).find(m =>
-        m.supportedGenerationMethods?.includes('generateContent') && /flash/i.test(m.name)
-      ) || (listData.models || []).find(m =>
-        m.supportedGenerationMethods?.includes('generateContent')
-      );
-      if (!validModel) throw new Error('HTTP 404');
-      const modelPath = validModel.name.startsWith('models/') ? validModel.name : `models/${validModel.name}`;
-      const url = `https://generativelanguage.googleapis.com/v1beta/${modelPath}:generateContent?key=${encodeURIComponent(cleanKey)}`;
         const prompt = `당신은 ${lang} 단어 시험 채점관입니다.
 단어: "${word}" (${lang})
 사전적 정답 뜻: "${correctMeaning}"
 학생 입력 뜻: "${userAnswer}"
 학생이 입력한 뜻이 해당 단어의 의미와 같거나 문맥상 충분히 통하는 유의어(비슷한 뜻)라면 true, 아니면 false로 판별하세요.
 JSON으로만 답하세요: {"correct": true/false, "reason": "15자 이내 짧은 이유"}`;
-
-        const res = await fetch(url, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            contents: [{ parts: [{ text: prompt }] }],
-            generationConfig: { temperature: 0.1, responseMimeType: 'application/json' }
-          })
-        });
-        if (!res.ok) return null;
-        const data = await res.json();
-        const txt = data?.candidates?.[0]?.content?.parts?.[0]?.text;
-        if (!txt) return null;
-        const parsed = JSON.parse(txt);
+        const responseText = await callGeminiAPI(prompt, 0.1);
+        const parsed = JSON.parse(responseText.replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/, ''));
         return { isCorrect: Boolean(parsed.correct), reason: parsed.reason ? `AI: ${parsed.reason}` : 'AI 의미 판별' };
       } catch (e) {
+        console.error('Gemini 유의어 채점 오류:', e);
         return null;
       }
     }
