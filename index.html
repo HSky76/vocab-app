@@ -1752,7 +1752,10 @@
     }
 
     async function fetchAiDeepAnalysis(word, lang, meaning) {
-const listRes = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(prefs.geminiKey)}`);
+const cleanKey = (prefs.geminiKey || '').trim();
+      const listRes = await fetch('https://generativelanguage.googleapis.com/v1beta/models', {
+        headers: { 'x-goog-api-key': cleanKey }
+      });
       if (!listRes.ok) throw new Error(`HTTP ${listRes.status}`);
       const listData = await listRes.json();
       const validModel = (listData.models || []).find(m =>
@@ -1761,7 +1764,8 @@ const listRes = await fetch(`https://generativelanguage.googleapis.com/v1beta/mo
         m.supportedGenerationMethods?.includes('generateContent')
       );
       if (!validModel) throw new Error('HTTP 404');
-      const url = `https://generativelanguage.googleapis.com/v1beta/${validModel.name}:generateContent?key=${encodeURIComponent(prefs.geminiKey)}`;
+      const modelPath = validModel.name.startsWith('models/') ? validModel.name : `models/${validModel.name}`;
+      const url = `https://generativelanguage.googleapis.com/v1beta/${modelPath}:generateContent?key=${encodeURIComponent(cleanKey)}`;
       const prompt = `당신은 ${lang} 전문 어학 튜터입니다.
 다음 단어를 학습자용으로 심층 분석해 정확한 JSON으로만 응답하세요.
 단어: "${word}"
@@ -2141,7 +2145,10 @@ JSON 스키마:
 
     async function evaluateWithGemini(word, lang, correctMeaning, userAnswer) {
       try {
-const listRes = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(prefs.geminiKey)}`);
+const cleanKey = (prefs.geminiKey || '').trim();
+      const listRes = await fetch('https://generativelanguage.googleapis.com/v1beta/models', {
+        headers: { 'x-goog-api-key': cleanKey }
+      });
       if (!listRes.ok) throw new Error(`HTTP ${listRes.status}`);
       const listData = await listRes.json();
       const validModel = (listData.models || []).find(m =>
@@ -2150,7 +2157,8 @@ const listRes = await fetch(`https://generativelanguage.googleapis.com/v1beta/mo
         m.supportedGenerationMethods?.includes('generateContent')
       );
       if (!validModel) throw new Error('HTTP 404');
-      const url = `https://generativelanguage.googleapis.com/v1beta/${validModel.name}:generateContent?key=${encodeURIComponent(prefs.geminiKey)}`;
+      const modelPath = validModel.name.startsWith('models/') ? validModel.name : `models/${validModel.name}`;
+      const url = `https://generativelanguage.googleapis.com/v1beta/${modelPath}:generateContent?key=${encodeURIComponent(cleanKey)}`;
         const prompt = `당신은 ${lang} 단어 시험 채점관입니다.
 단어: "${word}" (${lang})
 사전적 정답 뜻: "${correctMeaning}"
