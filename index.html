@@ -1,14 +1,14 @@
-html>
+<!DOCTYPE html>
 <html lang="ko">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>VocabMaster Pro - 스마트 영어·일본어 단어 암기장</title>
-  
+  <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
-  
+  <!-- SheetJS (엑셀 .xlsx 다중 시트 읽기/생성 라이브러리) -->
   <script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js"></script>
-  
+  <!-- Pretendard & Noto Sans JP 폰트 -->
   <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
   <script>
@@ -39,7 +39,7 @@ html>
 </head>
 <body class="bg-slate-50 text-slate-800 dark:bg-slate-900 dark:text-slate-100 min-h-screen flex flex-col transition-colors duration-200">
 
-  
+  <!-- 상단 헤더 -->
   <header class="sticky top-0 z-30 bg-white/90 dark:bg-slate-800/90 backdrop-blur border-b border-slate-200 dark:border-slate-700">
     <div class="max-w-5xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-2">
       <div class="flex items-center gap-2.5">
@@ -58,7 +58,7 @@ html>
         </div>
       </div>
 
-      
+      <!-- 우측 빠른 도구 -->
       <div class="flex items-center gap-1.5 sm:gap-2">
         <button onclick="openModal('excelModal')" class="px-3 py-2 text-xs sm:text-sm font-semibold rounded-xl bg-emerald-50 text-emerald-700 hover:bg-emerald-100 dark:bg-emerald-900/40 dark:text-emerald-300 transition flex items-center gap-1">
           <span>📊 엑셀 연동</span>
@@ -74,10 +74,10 @@ html>
     </div>
   </header>
 
-  
+  <!-- 메인 콘텐츠 영역 -->
   <main class="flex-1 max-w-5xl w-full mx-auto px-4 py-5 flex flex-col gap-5">
 
-    
+    <!-- 상단 탭 네비게이션 -->
     <nav class="grid grid-cols-4 gap-1.5 sm:gap-2 bg-slate-200/70 dark:bg-slate-800 p-1.5 rounded-2xl">
       <button onclick="switchTab('dashboard')" id="tab-dashboard" class="tab-btn py-2.5 px-2 rounded-xl text-xs sm:text-sm font-bold bg-white dark:bg-slate-700 text-indigo-600 dark:text-white shadow-sm transition flex items-center justify-center gap-1.5">
         <span>📚</span><span>단원 대시보드</span>
@@ -93,11 +93,11 @@ html>
       </button>
     </nav>
 
-    
-    
-    
+    <!-- =================================================================== -->
+    <!-- [탭 1] 단원 대시보드 (2단계 자동 폴더 + 학습 시작/멈춤/종료 상태 제어) -->
+    <!-- =================================================================== -->
     <section id="view-dashboard" class="flex flex-col gap-4">
-      
+      <!-- 에빙하우스 요약 배너 -->
       <div class="bg-gradient-to-r from-indigo-600 to-violet-600 text-white rounded-3xl p-5 sm:p-6 shadow-md flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div class="space-y-1">
           <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white/20 text-xs font-semibold">
@@ -117,7 +117,7 @@ html>
         </div>
       </div>
 
-      
+      <!-- 상태 필터 & 폴더 접기/펼치기 바 -->
       <div class="flex flex-wrap items-center justify-between gap-2">
         <div class="flex flex-wrap gap-1 rounded-xl bg-slate-200/70 dark:bg-slate-800 p-1">
           <button onclick="setDashFilter('ALL')" data-dfilter="ALL" class="dfilter-btn px-2.5 py-1.5 rounded-lg text-xs font-bold bg-white dark:bg-slate-700 text-indigo-600 dark:text-white shadow-sm transition">전체 (<span id="cnt-ALL">0</span>)</button>
@@ -133,17 +133,17 @@ html>
         </div>
       </div>
 
-      
+      <!-- 2단계 폴더 아코디언 컨테이너 -->
       <div id="folderHierarchyContainer" class="flex flex-col gap-3">
-        
+        <!-- JS로 렌더링 -->
       </div>
     </section>
 
-    
-    
-    
+    <!-- =================================================================== -->
+    <!-- [탭 2] 암기 · 듣기 뷰 (단원/폴더 선택 + 목록/플래시카드 + AI 심층 학습) -->
+    <!-- =================================================================== -->
     <section id="view-study" class="hidden flex-col gap-4">
-      
+      <!-- 상단 범위 & 속도 컨트롤 -->
       <div class="bg-white dark:bg-slate-800 rounded-2xl p-4 shadow-sm border border-slate-200/80 dark:border-slate-700/80 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div class="flex flex-wrap items-center gap-2">
           <select id="studyScopeSelect" onchange="onStudyScopeChange()" class="bg-slate-100 dark:bg-slate-700 font-bold text-xs sm:text-sm rounded-xl px-3 py-2.5 max-w-[260px] sm:max-w-xs focus:outline-none focus:ring-2 focus:ring-indigo-500">
@@ -161,7 +161,7 @@ html>
         </div>
       </div>
 
-      
+      <!-- 서브모드 A: 플래시카드 + AI 심층 학습 -->
       <div id="studySubView-card" class="flex flex-col items-center gap-4">
         <div class="w-full max-w-2xl flex items-center justify-between text-xs sm:text-sm text-slate-500">
           <span>카드 진행: <strong id="fcProgress" class="text-slate-800 dark:text-white">0 / 0</strong></span>
@@ -173,7 +173,7 @@ html>
 
         <div class="w-full max-w-2xl h-72 sm:h-80 perspective-1000 cursor-pointer select-none" onclick="flipFlashcard()">
           <div id="flashcardInner" class="relative w-full h-full transition-transform duration-500 transform-style-3d">
-            
+            <!-- 앞면 -->
             <div class="absolute inset-0 backface-hidden bg-white dark:bg-slate-800 rounded-3xl shadow-md border border-slate-200 dark:border-slate-700 p-6 flex flex-col justify-between">
               <div class="flex items-center justify-between">
                 <div class="flex items-center gap-1.5">
@@ -195,7 +195,7 @@ html>
                 <button type="button" id="fcStarBtn" onclick="event.stopPropagation(); toggleCurrentCardStar()" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-700">☆ 중요 표시</button>
               </div>
             </div>
-            
+            <!-- 뒷면 -->
             <div class="absolute inset-0 backface-hidden rotate-y-180 bg-indigo-600 dark:bg-indigo-900 text-white rounded-3xl shadow-md p-6 flex flex-col justify-between">
               <div class="flex items-center justify-between">
                 <span id="fcUnitBack" class="text-xs text-indigo-200 font-medium">단원</span>
@@ -220,11 +220,11 @@ html>
           <button onclick="moveFlashcard(1)" class="py-3.5 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm transition">다음 단어 →</button>
         </div>
 
-        
+        <!-- 플래시카드 하단 AI 심층 학습 결과 카드 -->
         <div id="fcAiDeepContainer" class="hidden w-full max-w-2xl"></div>
       </div>
 
-      
+      <!-- 서브모드 B: 단어장 전체 목록 & 연속 듣기 -->
       <div id="studySubView-list" class="hidden flex-col gap-3">
         <div class="flex flex-wrap items-center justify-between gap-2 bg-white dark:bg-slate-800 p-3 rounded-2xl border border-slate-200/80 dark:border-slate-700/80">
           <button id="listAutoPlayBtn" onclick="toggleListAutoPlay()" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-indigo-600 hover:bg-indigo-700 text-white transition flex items-center gap-1.5 shadow-sm">
@@ -239,7 +239,7 @@ html>
         <div id="studyWordList" class="flex flex-col gap-2.5"></div>
       </div>
 
-      
+      <!-- 하단 실전 테스트 바로가기 -->
       <div class="bg-indigo-50/70 dark:bg-slate-800/80 border border-indigo-100 dark:border-slate-700 rounded-2xl p-4 flex flex-col sm:flex-row items-center justify-between gap-3">
         <p class="text-xs sm:text-sm font-medium text-slate-700 dark:text-slate-300">암기를 마쳤다면 테스트를 통과해 <strong>다음 에빙하우스 복습일</strong>을 예약하세요!</p>
         <button onclick="startQuizFromCurrentStudyScope()" class="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-bold shrink-0 transition">
@@ -248,11 +248,11 @@ html>
       </div>
     </section>
 
-    
-    
-    
+    <!-- =================================================================== -->
+    <!-- [탭 3] 실전 테스트 (유형/순서 선택 + 채점 + AI 심층 학습 연동) -->
+    <!-- =================================================================== -->
     <section id="view-quiz" class="hidden flex-col items-center gap-4">
-      
+      <!-- 테스트 설정 패널 -->
       <div id="quizConfigPanel" class="w-full max-w-2xl bg-white dark:bg-slate-800 rounded-3xl p-5 sm:p-6 shadow-sm border border-slate-200 dark:border-slate-700 flex flex-col gap-4">
         <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-700 pb-3">
           <h2 class="font-bold text-base sm:text-lg">✍️ 실전 테스트 출제 설정</h2>
@@ -260,14 +260,14 @@ html>
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-          
+          <!-- 테스트 대상 선택 (단일 단원 / 폴더 / 오늘 복습 전체) -->
           <div class="flex flex-col gap-1.5">
             <label class="text-xs font-bold text-slate-500 dark:text-slate-400">1. 테스트 범위 선택</label>
             <select id="quizScopeTargetSelect" class="bg-slate-100 dark:bg-slate-700 font-bold text-sm rounded-xl px-3.5 py-2.5 focus:outline-none focus:ring-2 focus:ring-indigo-500">
             </select>
           </div>
 
-          
+          <!-- 단어 필터 -->
           <div class="flex flex-col gap-1.5">
             <label class="text-xs font-bold text-slate-500 dark:text-slate-400">2. 출제 단어 필터</label>
             <select id="quizWordFilterSelect" class="bg-slate-100 dark:bg-slate-700 font-semibold text-sm rounded-xl px-3.5 py-2.5 focus:outline-none focus:ring-2 focus:ring-indigo-500">
@@ -276,7 +276,7 @@ html>
             </select>
           </div>
 
-          
+          <!-- 문제 유형 선택 -->
           <div class="flex flex-col gap-1.5">
             <label class="text-xs font-bold text-slate-500 dark:text-slate-400">3. 문제 출제 유형</label>
             <select id="quizModeSelect" class="bg-slate-100 dark:bg-slate-700 font-semibold text-sm rounded-xl px-3.5 py-2.5 focus:outline-none focus:ring-2 focus:ring-indigo-500">
@@ -286,7 +286,7 @@ html>
             </select>
           </div>
 
-          
+          <!-- 출제 순서 선택 -->
           <div class="flex flex-col gap-1.5">
             <label class="text-xs font-bold text-slate-500 dark:text-slate-400">4. 문제 출제 순서</label>
             <select id="quizOrderSelect" class="bg-slate-100 dark:bg-slate-700 font-semibold text-sm rounded-xl px-3.5 py-2.5 focus:outline-none focus:ring-2 focus:ring-indigo-500">
@@ -301,7 +301,7 @@ html>
         </button>
       </div>
 
-      
+      <!-- 문제 풀이 카드 -->
       <div id="quizPlayPanel" class="hidden w-full max-w-2xl bg-white dark:bg-slate-800 rounded-3xl p-5 sm:p-6 shadow-sm border border-slate-200 dark:border-slate-700 flex-col gap-5">
         <div class="flex flex-col gap-2">
           <div class="flex items-center justify-between text-xs sm:text-sm font-semibold text-slate-500">
@@ -316,7 +316,7 @@ html>
           </div>
         </div>
 
-        
+        <!-- 문제 제시 영역 -->
         <div class="text-center py-6 px-3 bg-slate-50 dark:bg-slate-900/50 rounded-2xl border border-slate-100 dark:border-slate-700/60">
           <div class="flex items-center justify-center gap-2 mb-2">
             <span id="qLangBadge" class="px-2 py-0.5 rounded text-xs font-bold bg-slate-200 dark:bg-slate-700">영어</span>
@@ -335,7 +335,7 @@ html>
           <p id="qHintDisplay" class="text-xs text-indigo-600 dark:text-indigo-400 font-semibold mt-2.5 hidden"></p>
         </div>
 
-        
+        <!-- 정답 입력 폼 -->
         <form onsubmit="handleQuizSubmit(event)" class="flex flex-col gap-3">
           <input type="text" id="qAnswerInput" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"
             placeholder="정답을 입력하세요"
@@ -350,16 +350,16 @@ html>
         </form>
       </div>
 
-      
+      <!-- 테스트 결과 패널 -->
       <div id="quizSummaryPanel" class="hidden w-full max-w-2xl bg-white dark:bg-slate-800 rounded-3xl p-6 sm:p-8 shadow-sm border border-slate-200 dark:border-slate-700 text-center flex-col gap-4">
       </div>
     </section>
 
-    
-    
-    
+    <!-- =================================================================== -->
+    <!-- [탭 4] 복습 주기 · AI 설정 · 백업 -->
+    <!-- =================================================================== -->
     <section id="view-settings" class="hidden flex-col gap-4 max-w-2xl w-full mx-auto">
-      
+      <!-- 에빙하우스 망각곡선 주기 설정 -->
       <div class="bg-white dark:bg-slate-800 rounded-3xl p-5 sm:p-6 shadow-sm border border-slate-200 dark:border-slate-700 flex flex-col gap-4">
         <div>
           <h2 class="font-bold text-base sm:text-lg">🧠 에빙하우스 망각곡선 복습 주기 설정</h2>
@@ -409,7 +409,7 @@ html>
         </div>
       </div>
 
-      
+      <!-- 음성 및 Gemini AI 심층 학습 설정 -->
       <div class="bg-white dark:bg-slate-800 rounded-3xl p-5 sm:p-6 shadow-sm border border-slate-200 dark:border-slate-700 flex flex-col gap-4">
         <h2 class="font-bold text-base sm:text-lg">✨ Gemini AI 심층 학습 & 음성 설정</h2>
 
@@ -432,7 +432,7 @@ html>
           </div>
         </div>
 
-        
+        <!-- 학습 진도 JSON 백업/복원 -->
         <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100 dark:border-slate-700">
           <div class="flex gap-2">
             <button onclick="exportProgressJson()" class="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-700 text-xs font-bold hover:bg-slate-200">💾 학습 진도 백업</button>
@@ -448,9 +448,9 @@ html>
 
   </main>
 
-  
-  
-  
+  <!-- =================================================================== -->
+  <!-- [모달 1] 엑셀(words.xlsx) 2단계 폴더 규칙 안내 및 관리 -->
+  <!-- =================================================================== -->
   <div id="excelModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-white dark:bg-slate-800 rounded-3xl max-w-lg w-full p-6 shadow-xl border border-slate-200 dark:border-slate-700 flex flex-col gap-4 max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between">
@@ -492,9 +492,9 @@ html>
     </div>
   </div>
 
-  
-  
-  
+  <!-- =================================================================== -->
+  <!-- [모달 2] 학습 일정 미루기 모달 -->
+  <!-- =================================================================== -->
   <div id="postponeModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-white dark:bg-slate-800 rounded-3xl max-w-md w-full p-6 shadow-xl border border-slate-200 dark:border-slate-700 flex flex-col gap-4">
       <div class="flex items-center justify-between">
@@ -521,9 +521,9 @@ html>
     </div>
   </div>
 
-  
-  
-  
+  <!-- =================================================================== -->
+  <!-- [모달 3] 목록 뷰에서 단어 클릭 시 띄우는 AI 심층 학습 모달 -->
+  <!-- =================================================================== -->
   <div id="aiDeepModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-white dark:bg-slate-800 rounded-3xl max-w-xl w-full p-5 sm:p-6 shadow-xl border border-slate-200 dark:border-slate-700 flex flex-col gap-4 max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-700 pb-3">
@@ -534,7 +534,7 @@ html>
     </div>
   </div>
 
-  
+  <!-- 토스트 알림 -->
   <div id="toastBox" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-opacity duration-300">
     <div id="toastMessage" class="px-4 py-2.5 rounded-2xl bg-slate-900/95 dark:bg-white/95 text-white dark:text-slate-900 text-xs sm:text-sm font-semibold shadow-lg">
     </div>
@@ -575,9 +575,9 @@ html>
 
     let unitsData = [];
     let wrongWordIds = new Set(JSON.parse(localStorage.getItem('vm_wrong_ids') || '[]'));
-    let unitProgress = JSON.parse(localStorage.getItem('vm_unit_progress_v2') || '');
-    let openFolders = JSON.parse(localStorage.getItem('vm_open_folders') || '');
-    let aiDeepCache = JSON.parse(localStorage.getItem('vm_ai_deep_cache') || '');
+    let unitProgress = JSON.parse(localStorage.getItem('vm_unit_progress_v2') || '{}');
+    let openFolders = JSON.parse(localStorage.getItem('vm_open_folders') || '{}');
+    let aiDeepCache = JSON.parse(localStorage.getItem('vm_ai_deep_cache') || '{}');
 
     let prefs = {
       presetKey: localStorage.getItem('vm_srs_preset') || 'STANDARD',
@@ -683,17 +683,17 @@ html>
         unitsData = parsed;
         localStorage.setItem('vm_cached_units_v2', JSON.stringify(unitsData));
         const totalWords = unitsData.reduce((acc, u) => acc + u.words.length, 0);
-        badge.innerHTML = `GitHub words.xlsx 연동 (${unitsData.length}단원 · ${totalWords}단어)`;
+        badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-500 inline-block"></span><span>GitHub words.xlsx 연동 (${unitsData.length}단원 · ${totalWords}단어)</span>`;
         if (isManual) showToast('GitHub의 words.xlsx를 최신 상태로 동기화했습니다!');
       } catch (err) {
         const cached = localStorage.getItem('vm_cached_units_v2');
         if (cached) {
           unitsData = JSON.parse(cached);
           const totalWords = unitsData.reduce((acc, u) => acc + u.words.length, 0);
-          badge.innerHTML = `저장된 엑셀 데이터 (${unitsData.length}단원 · ${totalWords}단어)`;
+          badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-indigo-500 inline-block"></span><span>저장된 엑셀 데이터 (${unitsData.length}단원 · ${totalWords}단어)</span>`;
         } else {
           unitsData = buildUnitsFromDemo();
-          badge.innerHTML = `샘플 모드 (words.xlsx 업로드 시 자동 동기화)`;
+          badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-amber-400 inline-block"></span><span>샘플 모드 (words.xlsx 업로드 시 자동 동기화)</span>`;
         }
         if (isManual) showToast('저장소에 words.xlsx가 없어 현재 데이터를 유지합니다.');
       }
@@ -856,7 +856,7 @@ html>
           localStorage.setItem('vm_cached_units_v2', JSON.stringify(unitsData));
           const totalWords = unitsData.reduce((acc, u) => acc + u.words.length, 0);
           document.getElementById('syncStatusBadge').innerHTML =
-            `업로드된 엑셀 (${unitsData.length}단원 · ${totalWords}단어)`;
+            `<span class="w-2 h-2 rounded-full bg-indigo-500 inline-block"></span><span>업로드된 엑셀 (${unitsData.length}단원 · ${totalWords}단어)</span>`;
           initializeFolderOpenStates();
           refreshAllViews();
           closeModal('excelModal');
@@ -1032,7 +1032,7 @@ html>
       const prevQuiz = quizSel.value;
 
       const options = [];
-      options.push(`🔥 오늘 복습 필요한 단원 전체`);
+      options.push(`<option value="DUE">🔥 오늘 복습 필요한 단원 전체</option>`);
 
       const f1Map = new Map();
       unitsData.forEach(u => {
@@ -1042,18 +1042,18 @@ html>
 
       f1Map.forEach((uList, f1) => {
         const totalW = uList.reduce((acc, u) => acc + u.words.length, 0);
-        options.push(`${escapeAttr(f1)}">📁 [폴더 전체] ${escapeHtml(f1)} (${uList.length}단원 · ${totalW}단어)`);
+        options.push(`<option value="F1::${escapeAttr(f1)}">📁 [폴더 전체] ${escapeHtml(f1)} (${uList.length}단원 · ${totalW}단어)</option>`);
 
         const f2Set = new Set(uList.map(u => u.folder2).filter(Boolean));
         f2Set.forEach(f2 => {
           const subUnits = uList.filter(u => u.folder2 === f2);
           const subW = subUnits.reduce((acc, u) => acc + u.words.length, 0);
-          options.push(`${escapeAttr(f1)}::${escapeAttr(f2)}">  📂 [하위폴더] ${escapeHtml(f1)} > ${escapeHtml(f2)} (${subUnits.length}단원 · ${subW}단어)`);
+          options.push(`<option value="F2::${escapeAttr(f1)}::${escapeAttr(f2)}">  📂 [하위폴더] ${escapeHtml(f1)} > ${escapeHtml(f2)} (${subUnits.length}단원 · ${subW}단어)</option>`);
         });
 
         uList.forEach(u => {
           const prefix = u.folder2 ? `    └ ${u.folder2} > ` : '  └ ';
-          options.push(`${escapeAttr(u.id)}">${escapeHtml(prefix + u.displayTitle)} (${u.lang} · ${u.words.length}단어)`);
+          options.push(`<option value="UNIT::${escapeAttr(u.id)}">${escapeHtml(prefix + u.displayTitle)} (${u.lang} · ${u.words.length}단어)</option>`);
         });
       });
 
@@ -1166,7 +1166,7 @@ html>
       });
 
       if (filteredUnits.length === 0) {
-        container.innerHTML = `해당 상태의 단원이 없습니다.`;
+        container.innerHTML = `<div class="bg-white dark:bg-slate-800 rounded-2xl p-10 text-center text-slate-400 border border-slate-200 dark:border-slate-700">해당 상태의 단원이 없습니다.</div>`;
         return;
       }
 
@@ -1184,32 +1184,32 @@ html>
         const activeInF1 = f1Units.filter(u => u.srs.status === 'ACTIVE').length;
 
         html += `
-          
-            ${escapeAttr(f1Key)}')" class="p-4 sm:px-5 sm:py-4 bg-slate-50/90 dark:bg-slate-800/95 hover:bg-slate-100/80 dark:hover:bg-slate-700/50 cursor-pointer flex flex-wrap items-center justify-between gap-2 transition select-none">
-              
-                ${isF1Open ? 'rotate-90' : ''}">▶
-                ${isF1Open ? '📂' : '📁'}
-                
-                  
-                    ${escapeHtml(f1Name)}
-                    ${f1Units.length}개 단원
-                    ${dueInF1 > 0 ? `🔥 복습 ${dueInF1}` : ''}
-                    ${activeInF1 > 0 ? `학습 중 ${activeInF1}` : ''}
-                  
-                
-              
+          <div class="bg-white dark:bg-slate-800 rounded-3xl border border-slate-200/90 dark:border-slate-700/90 shadow-sm overflow-hidden">
+            <div onclick="toggleFolderKey('${escapeAttr(f1Key)}')" class="p-4 sm:px-5 sm:py-4 bg-slate-50/90 dark:bg-slate-800/95 hover:bg-slate-100/80 dark:hover:bg-slate-700/50 cursor-pointer flex flex-wrap items-center justify-between gap-2 transition select-none">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <span class="text-lg transition-transform duration-200 ${isF1Open ? 'rotate-90' : ''}">▶</span>
+                <span class="text-xl">${isF1Open ? '📂' : '📁'}</span>
+                <div class="min-w-0">
+                  <div class="flex flex-wrap items-center gap-2">
+                    <h3 class="font-bold text-base sm:text-lg text-slate-900 dark:text-white truncate">${escapeHtml(f1Name)}</h3>
+                    <span class="text-xs font-semibold px-2 py-0.5 rounded-full bg-slate-200/80 dark:bg-slate-700 text-slate-600 dark:text-slate-300">${f1Units.length}개 단원</span>
+                    ${dueInF1 > 0 ? `<span class="text-xs font-bold px-2 py-0.5 rounded-full bg-rose-100 text-rose-700 dark:bg-rose-900/50 dark:text-rose-300">🔥 복습 ${dueInF1}</span>` : ''}
+                    ${activeInF1 > 0 ? `<span class="text-xs font-semibold px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-700 dark:bg-indigo-900/50 dark:text-indigo-300">학습 중 ${activeInF1}</span>` : ''}
+                  </div>
+                </div>
+              </div>
 
-              
-                ${escapeAttr(f1Name)}', null, 'ACTIVE')" class="px-2.5 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-300 text-[11px] font-bold transition" title="폴더 내 모든 단원 학습 시작/재개">▶ 전체 시작
-                ${escapeAttr(f1Name)}', null, 'PAUSED')" class="px-2.5 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-300 text-[11px] font-bold transition" title="폴더 내 모든 단원 일시 정지">⏸ 전체 정지
-                ${escapeAttr(f1Name)}', null, 'COMPLETED')" class="px-2.5 py-1 rounded-lg bg-slate-200/80 hover:bg-slate-300 dark:bg-slate-700 text-slate-700 dark:text-slate-300 text-[11px] font-bold transition" title="폴더 내 모든 단원 학습 종료">⏹ 종료
-              
-            
+              <div onclick="event.stopPropagation()" class="flex items-center gap-1">
+                <button onclick="setBulkFolderStatus('${escapeAttr(f1Name)}', null, 'ACTIVE')" class="px-2.5 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-300 text-[11px] font-bold transition" title="폴더 내 모든 단원 학습 시작/재개">▶ 전체 시작</button>
+                <button onclick="setBulkFolderStatus('${escapeAttr(f1Name)}', null, 'PAUSED')" class="px-2.5 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-300 text-[11px] font-bold transition" title="폴더 내 모든 단원 일시 정지">⏸ 전체 정지</button>
+                <button onclick="setBulkFolderStatus('${escapeAttr(f1Name)}', null, 'COMPLETED')" class="px-2.5 py-1 rounded-lg bg-slate-200/80 hover:bg-slate-300 dark:bg-slate-700 text-slate-700 dark:text-slate-300 text-[11px] font-bold transition" title="폴더 내 모든 단원 학습 종료">⏹ 종료</button>
+              </div>
+            </div>
 
-            ${isF1Open ? 'block' : 'hidden'} p-3.5 sm:p-4 border-t border-slate-100 dark:border-slate-700/80 space-y-3">
+            <div class="${isF1Open ? 'block' : 'hidden'} p-3.5 sm:p-4 border-t border-slate-100 dark:border-slate-700/80 space-y-3">
               ${renderFolderInnerContent(f1Name, f1Units)}
-            
-          
+            </div>
+          </div>
         `;
       });
 
@@ -1227,7 +1227,7 @@ html>
       let innerHtml = '';
 
       if (directUnits.length > 0) {
-        innerHtml += `${directUnits.map(renderUnitCard).join('')}`;
+        innerHtml += `<div class="grid grid-cols-1 md:grid-cols-2 gap-3">${directUnits.map(renderUnitCard).join('')}</div>`;
       }
 
       subMap.forEach((subUnits, f2Name) => {
@@ -1236,25 +1236,25 @@ html>
         const dueInF2 = subUnits.filter(u => u.srs.isDue).length;
 
         innerHtml += `
-          
-            ${escapeAttr(f2Key)}')" class="px-3.5 py-2.5 bg-slate-100/70 dark:bg-slate-700/40 hover:bg-slate-100 dark:hover:bg-slate-700/70 cursor-pointer flex flex-wrap items-center justify-between gap-2 select-none">
-              
-                ${isF2Open ? 'rotate-90' : ''}">▶
-                📂
-                ${escapeHtml(f2Name)}
-                (${subUnits.length}단원)
-                ${dueInF2 > 0 ? `복습 ${dueInF2}` : ''}
-              
-              
-                ${escapeAttr(f1Name)}', '${escapeAttr(f2Name)}', 'ACTIVE')" class="px-2 py-0.5 rounded bg-emerald-100/80 dark:bg-emerald-900/40 text-emerald-700 dark:text-emerald-300 text-[11px] font-bold">▶ 시작
-                ${escapeAttr(f1Name)}', '${escapeAttr(f2Name)}', 'PAUSED')" class="px-2 py-0.5 rounded bg-amber-100/80 dark:bg-amber-900/40 text-amber-700 dark:text-amber-300 text-[11px] font-bold">⏸ 정지
-                ${escapeAttr(f1Name)}', '${escapeAttr(f2Name)}', 'COMPLETED')" class="px-2 py-0.5 rounded bg-slate-200 dark:bg-slate-600 text-slate-700 dark:text-slate-200 text-[11px] font-bold">⏹ 종료
-              
-            
-            ${isF2Open ? 'grid' : 'hidden'} grid-cols-1 md:grid-cols-2 gap-3 p-3">
+          <div class="rounded-2xl border border-slate-200/80 dark:border-slate-700/80 bg-slate-50/40 dark:bg-slate-900/30 overflow-hidden">
+            <div onclick="toggleFolderKey('${escapeAttr(f2Key)}')" class="px-3.5 py-2.5 bg-slate-100/70 dark:bg-slate-700/40 hover:bg-slate-100 dark:hover:bg-slate-700/70 cursor-pointer flex flex-wrap items-center justify-between gap-2 select-none">
+              <div class="flex items-center gap-2">
+                <span class="text-xs transition-transform ${isF2Open ? 'rotate-90' : ''}">▶</span>
+                <span>📂</span>
+                <span class="font-bold text-sm text-slate-800 dark:text-slate-100">${escapeHtml(f2Name)}</span>
+                <span class="text-[11px] text-slate-500">(${subUnits.length}단원)</span>
+                ${dueInF2 > 0 ? `<span class="text-[11px] font-bold px-1.5 py-0.5 rounded bg-rose-100 text-rose-700 dark:bg-rose-900/50 dark:text-rose-300">복습 ${dueInF2}</span>` : ''}
+              </div>
+              <div onclick="event.stopPropagation()" class="flex items-center gap-1">
+                <button onclick="setBulkFolderStatus('${escapeAttr(f1Name)}', '${escapeAttr(f2Name)}', 'ACTIVE')" class="px-2 py-0.5 rounded bg-emerald-100/80 dark:bg-emerald-900/40 text-emerald-700 dark:text-emerald-300 text-[11px] font-bold">▶ 시작</button>
+                <button onclick="setBulkFolderStatus('${escapeAttr(f1Name)}', '${escapeAttr(f2Name)}', 'PAUSED')" class="px-2 py-0.5 rounded bg-amber-100/80 dark:bg-amber-900/40 text-amber-700 dark:text-amber-300 text-[11px] font-bold">⏸ 정지</button>
+                <button onclick="setBulkFolderStatus('${escapeAttr(f1Name)}', '${escapeAttr(f2Name)}', 'COMPLETED')" class="px-2 py-0.5 rounded bg-slate-200 dark:bg-slate-600 text-slate-700 dark:text-slate-200 text-[11px] font-bold">⏹ 종료</button>
+              </div>
+            </div>
+            <div class="${isF2Open ? 'grid' : 'hidden'} grid-cols-1 md:grid-cols-2 gap-3 p-3">
               ${subUnits.map(renderUnitCard).join('')}
-            
-          
+            </div>
+          </div>
         `;
       });
 
@@ -1268,34 +1268,34 @@ html>
       let cardStyle = 'bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700';
 
       if (srs.status === 'IDLE') {
-        statusBadge = `대기 중`;
+        statusBadge = `<span class="px-2 py-0.5 rounded-md text-[11px] font-semibold bg-slate-100 dark:bg-slate-700 text-slate-500">대기 중</span>`;
         cornerControls = `
-          ${escapeAttr(u.id)}', 'ACTIVE')" class="px-2.5 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-bold shadow-sm transition">▶ 학습 시작
+          <button onclick="setUnitStatus('${escapeAttr(u.id)}', 'ACTIVE')" class="px-2.5 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-bold shadow-sm transition">▶ 학습 시작</button>
         `;
         cardStyle = 'bg-slate-50/70 dark:bg-slate-800/60 border-slate-200/70 dark:border-slate-700/60 opacity-90';
       } else if (srs.status === 'ACTIVE') {
         if (srs.isDue) {
           const dTxt = srs.diff === 0 ? '🔥 오늘 복습일' : `🚨 ${Math.abs(srs.diff)}일 지남`;
-          statusBadge = `${dTxt}`;
+          statusBadge = `<span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-rose-100 text-rose-700 dark:bg-rose-900/50 dark:text-rose-300">${dTxt}</span>`;
           cardStyle = 'bg-white dark:bg-slate-800 border-rose-300 dark:border-rose-700 ring-1 ring-rose-200 dark:ring-rose-800/50';
         } else {
-          statusBadge = `학습 중 · D-${srs.diff}`;
+          statusBadge = `<span class="px-2 py-0.5 rounded-md text-[11px] font-semibold bg-emerald-50 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300">학습 중 · D-${srs.diff}</span>`;
         }
         cornerControls = `
-          ${escapeAttr(u.id)}', 'PAUSED')" class="px-2 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 dark:bg-amber-900/40 text-amber-700 dark:text-amber-300 text-[11px] font-bold transition" title="시험 기간 등 학습 일시 정지">⏸ 멈춤
-          ${escapeAttr(u.id)}', 'COMPLETED')" class="px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-300 text-[11px] font-bold transition" title="학습 종료 및 보관">⏹ 종료
+          <button onclick="setUnitStatus('${escapeAttr(u.id)}', 'PAUSED')" class="px-2 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 dark:bg-amber-900/40 text-amber-700 dark:text-amber-300 text-[11px] font-bold transition" title="시험 기간 등 학습 일시 정지">⏸ 멈춤</button>
+          <button onclick="setUnitStatus('${escapeAttr(u.id)}', 'COMPLETED')" class="px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-300 text-[11px] font-bold transition" title="학습 종료 및 보관">⏹ 종료</button>
         `;
       } else if (srs.status === 'PAUSED') {
-        statusBadge = `⏸ 일시 정지됨`;
+        statusBadge = `<span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-amber-100 text-amber-800 dark:bg-amber-900/50 dark:text-amber-300">⏸ 일시 정지됨</span>`;
         cornerControls = `
-          ${escapeAttr(u.id)}', 'ACTIVE')" class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold transition">▶ 학습 재개
-          ${escapeAttr(u.id)}', 'COMPLETED')" class="px-2 py-1 rounded-lg bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 text-[11px] font-bold transition">⏹ 종료
+          <button onclick="setUnitStatus('${escapeAttr(u.id)}', 'ACTIVE')" class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold transition">▶ 학습 재개</button>
+          <button onclick="setUnitStatus('${escapeAttr(u.id)}', 'COMPLETED')" class="px-2 py-1 rounded-lg bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 text-[11px] font-bold transition">⏹ 종료</button>
         `;
         cardStyle = 'bg-amber-50/30 dark:bg-slate-800/70 border-amber-200/80 dark:border-amber-800/40';
       } else if (srs.status === 'COMPLETED') {
-        statusBadge = `⏹ 학습 종료`;
+        statusBadge = `<span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-slate-200 text-slate-700 dark:bg-slate-700 dark:text-slate-300">⏹ 학습 종료</span>`;
         cornerControls = `
-          ${escapeAttr(u.id)}', 'ACTIVE')" class="px-2.5 py-1 rounded-lg bg-slate-200 hover:bg-slate-300 dark:bg-slate-700 text-slate-700 dark:text-slate-200 text-[11px] font-bold transition">🔄 다시 학습
+          <button onclick="setUnitStatus('${escapeAttr(u.id)}', 'ACTIVE')" class="px-2.5 py-1 rounded-lg bg-slate-200 hover:bg-slate-300 dark:bg-slate-700 text-slate-700 dark:text-slate-200 text-[11px] font-bold transition">🔄 다시 학습</button>
         `;
         cardStyle = 'bg-slate-100/70 dark:bg-slate-900/50 border-slate-200/70 dark:border-slate-800 opacity-75';
       }
@@ -1307,43 +1307,43 @@ html>
       const stagePct = Math.min(100, Math.round((srs.stage / srs.totalStages) * 100));
 
       return `
-        ${cardStyle} flex flex-col justify-between gap-3 transition">
-          
-            
-              
-                ${langBadge}">${u.lang}
+        <div class="rounded-2xl p-4 border ${cardStyle} flex flex-col justify-between gap-3 transition">
+          <div>
+            <div class="flex items-start justify-between gap-2 mb-2">
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span class="px-2 py-0.5 rounded text-[11px] font-bold ${langBadge}">${u.lang}</span>
                 ${statusBadge}
-              
-              
+              </div>
+              <div class="flex items-center gap-1 shrink-0">
                 ${cornerControls}
-              
-            
+              </div>
+            </div>
 
-            
-              ${escapeHtml(u.displayTitle)}
-              ${u.words.length}단어
-            
+            <div class="flex items-baseline justify-between gap-2">
+              <h4 class="text-base sm:text-lg font-bold text-slate-900 dark:text-white">${escapeHtml(u.displayTitle)}</h4>
+              <span class="text-xs text-slate-400 shrink-0">${u.words.length}단어</span>
+            </div>
 
-            
-              
-                복습 회차: ${srs.stage} / ${srs.totalStages}단계
-                ${srs.nextDue && srs.status === 'ACTIVE' ? `예정일: ${srs.nextDue}` : (srs.pausedAt ? `정지일: ${srs.pausedAt}` : '')}
-              
-              
-                ${stagePct}%">
-              
-            
-          
+            <div class="mt-2.5">
+              <div class="flex justify-between text-[11px] text-slate-500 dark:text-slate-400 mb-1">
+                <span>복습 회차: <strong>${srs.stage} / ${srs.totalStages}단계</strong></span>
+                <span>${srs.nextDue && srs.status === 'ACTIVE' ? `예정일: ${srs.nextDue}` : (srs.pausedAt ? `정지일: ${srs.pausedAt}` : '')}</span>
+              </div>
+              <div class="w-full h-1.5 bg-slate-100 dark:bg-slate-700 rounded-full overflow-hidden">
+                <div class="h-full bg-indigo-600 transition-all" style="width: ${stagePct}%"></div>
+              </div>
+            </div>
+          </div>
 
-          
-            ${escapeAttr(u.id)}')" class="py-2 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-700 dark:hover:bg-slate-600 text-slate-800 dark:text-slate-100 text-xs font-bold transition">
+          <div class="grid grid-cols-2 gap-2 pt-1">
+            <button onclick="openUnitInStudy('${escapeAttr(u.id)}')" class="py-2 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-700 dark:hover:bg-slate-600 text-slate-800 dark:text-slate-100 text-xs font-bold transition">
               🃏 암기 · 듣기
-            
-            ${escapeAttr(u.id)}')" class="py-2 px-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition">
+            </button>
+            <button onclick="openUnitInQuiz('${escapeAttr(u.id)}')" class="py-2 px-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition">
               ✍️ 테스트 시작
-            
-          
-        
+            </button>
+          </div>
+        </div>
       `;
     }
 
@@ -1569,33 +1569,33 @@ html>
     function renderStudyWordList(words) {
       const container = document.getElementById('studyWordList');
       if (!words || !words.length) {
-        container.innerHTML = `표시할 단어가 없습니다.`;
+        container.innerHTML = `<div class="bg-white dark:bg-slate-800 p-8 rounded-2xl text-center text-slate-400">표시할 단어가 없습니다.</div>`;
         return;
       }
 
       container.innerHTML = words.map((w, i) => {
         const starred = wrongWordIds.has(w.id);
         return `
-          ${i}" class="bg-white dark:bg-slate-800 rounded-2xl p-4 shadow-sm border border-slate-200/80 dark:border-slate-700/80 flex items-center justify-between gap-2.5 transition">
-            
-              ${escapeAttr(w.word)}', '${w.lang}')" class="shrink-0 w-10 h-10 rounded-xl bg-indigo-50 hover:bg-indigo-100 dark:bg-indigo-900/40 text-indigo-600 dark:text-indigo-300 flex items-center justify-center text-base transition">
+          <div id="srow-${i}" class="bg-white dark:bg-slate-800 rounded-2xl p-4 shadow-sm border border-slate-200/80 dark:border-slate-700/80 flex items-center justify-between gap-2.5 transition">
+            <div class="flex items-center gap-3 min-w-0 flex-1">
+              <button onclick="speakText('${escapeAttr(w.word)}', '${w.lang}')" class="shrink-0 w-10 h-10 rounded-xl bg-indigo-50 hover:bg-indigo-100 dark:bg-indigo-900/40 text-indigo-600 dark:text-indigo-300 flex items-center justify-center text-base transition">
                 🔊
-              
-              
-                
-                  ${escapeHtml(w.word)}
-                  ${w.reading ? `${blurReading ? 'blur-sm select-none' : ''}">${escapeHtml(w.reading)}` : ''}
-                
-                ${blurMeaning ? 'blur-sm select-none' : ''}">
+              </button>
+              <div class="min-w-0 flex-1">
+                <div class="flex flex-wrap items-baseline gap-x-2">
+                  <span class="text-base sm:text-lg font-bold text-slate-900 dark:text-white break-all">${escapeHtml(w.word)}</span>
+                  ${w.reading ? `<span onclick="this.classList.remove('blur-sm')" class="text-xs text-slate-500 cursor-pointer ${blurReading ? 'blur-sm select-none' : ''}">${escapeHtml(w.reading)}</span>` : ''}
+                </div>
+                <p onclick="this.classList.remove('blur-sm')" class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 mt-0.5 cursor-pointer ${blurMeaning ? 'blur-sm select-none' : ''}">
                   ${escapeHtml(w.meaning)}
-                
-              
-            
-            
-              ${escapeAttr(w.word)}', '${w.lang}', '${escapeAttr(w.meaning)}')" class="px-2.5 py-1.5 rounded-xl bg-violet-50 hover:bg-violet-100 dark:bg-violet-900/40 text-violet-700 dark:text-violet-300 text-[11px] font-bold transition">✨ AI
-              ${escapeAttr(w.id)}')" class="p-1.5 text-base">${starred ? '⭐' : '☆'}
-            
-          
+                </p>
+              </div>
+            </div>
+            <div class="flex items-center gap-1 shrink-0">
+              <button onclick="openAiDeepModalForWord('${escapeAttr(w.word)}', '${w.lang}', '${escapeAttr(w.meaning)}')" class="px-2.5 py-1.5 rounded-xl bg-violet-50 hover:bg-violet-100 dark:bg-violet-900/40 text-violet-700 dark:text-violet-300 text-[11px] font-bold transition">✨ AI</button>
+              <button onclick="toggleStarWord('${escapeAttr(w.id)}')" class="p-1.5 text-base">${starred ? '⭐' : '<span class="text-slate-300 dark:text-slate-600">☆</span>'}</button>
+            </div>
+          </div>
         `;
       }).join('');
     }
@@ -1694,7 +1694,7 @@ html>
         try {
           const errJson = await res.json();
           if (errJson?.error?.message) errDetail = errJson.error.message;
-        } catch (_) 
+        } catch (_) {}
         throw new Error(errDetail);
       }
 
@@ -1729,19 +1729,19 @@ html>
 
       if (!prefs.geminiKey) {
         containerEl.innerHTML = `
-          
-            🔑 Gemini API 키가 필요합니다
-            상단 [⚙️ 복습 주기 · 설정] 탭에서 Gemini API 키를 입력하면 AI가 실생활 예문(TTS 포함), 불규칙 동사 3단 변화/불규칙 복수형, 핵심 어원과 연관 단어를 자동 분석해 줍니다.
-            설정으로 이동 →
-          
+          <div class="p-4 rounded-2xl bg-amber-50 dark:bg-amber-900/30 border border-amber-200 dark:border-amber-800 text-xs sm:text-sm text-amber-900 dark:text-amber-200 flex flex-col gap-2">
+            <p class="font-bold">🔑 Gemini API 키가 필요합니다</p>
+            <p>상단 <strong>[⚙️ 복습 주기 · 설정]</strong> 탭에서 Gemini API 키를 입력하면 AI가 실생활 예문(TTS 포함), 불규칙 동사 3단 변화/불규칙 복수형, 핵심 어원과 연관 단어를 자동 분석해 줍니다.</p>
+            <button onclick="closeModal('aiDeepModal'); switchTab('settings');" class="self-start px-3 py-1.5 rounded-xl bg-amber-600 text-white text-xs font-bold">설정으로 이동 →</button>
+          </div>
         `;
         return;
       }
 
       containerEl.innerHTML = `
-        
-          🤖 AI가 "${escapeHtml(word)}"의 실생활 예문, 불규칙 문법 변화, 핵심 어원을 분석하는 중입니다...
-        
+        <div class="p-5 rounded-2xl bg-violet-50/70 dark:bg-violet-900/20 border border-violet-200 dark:border-violet-800 text-center text-xs sm:text-sm text-violet-800 dark:text-violet-200 animate-pulse">
+          🤖 AI가 <strong>"${escapeHtml(word)}"</strong>의 실생활 예문, 불규칙 문법 변화, 핵심 어원을 분석하는 중입니다...
+        </div>
       `;
 
       try {
@@ -1751,9 +1751,9 @@ html>
         containerEl.innerHTML = buildAiDeepHtml(word, lang, result, false);
       } catch (err) {
         containerEl.innerHTML = `
-          
+          <div class="p-4 rounded-2xl bg-rose-50 dark:bg-rose-900/30 border border-rose-200 dark:border-rose-800 text-xs sm:text-sm text-rose-700 dark:text-rose-300">
             ❌ AI 분석 중 오류가 발생했습니다: ${escapeHtml(err.message)}
-          
+          </div>
         `;
       }
     }
@@ -1799,63 +1799,63 @@ JSON 스키마:
 
     function buildAiDeepHtml(word, lang, data, isCached) {
       const examplesHtml = (data.examples || []).map((ex, idx) => `
-        
-          
-            ${idx + 1}. ${escapeHtml(ex.sentence)}
-            ${ex.reading ? `${escapeHtml(ex.reading)}` : ''}
-            ${escapeHtml(ex.ko)}
-          
-          ${escapeAttr(ex.sentence)}', '${lang}')" class="shrink-0 p-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 dark:bg-indigo-900/40 text-indigo-600 dark:text-indigo-300 text-xs transition" title="예문 발음 듣기">
+        <div class="p-3 rounded-xl bg-white dark:bg-slate-800 border border-slate-200/70 dark:border-slate-700/70 flex items-start justify-between gap-2.5">
+          <div class="space-y-0.5">
+            <p class="text-sm font-bold text-slate-900 dark:text-white leading-snug">${idx + 1}. ${escapeHtml(ex.sentence)}</p>
+            ${ex.reading ? `<p class="text-[11px] text-slate-400">${escapeHtml(ex.reading)}</p>` : ''}
+            <p class="text-xs text-slate-600 dark:text-slate-300">${escapeHtml(ex.ko)}</p>
+          </div>
+          <button type="button" onclick="speakText('${escapeAttr(ex.sentence)}', '${lang}')" class="shrink-0 p-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 dark:bg-indigo-900/40 text-indigo-600 dark:text-indigo-300 text-xs transition" title="예문 발음 듣기">
             🔊
-          
-        
+          </button>
+        </div>
       `).join('');
 
       const irrHtml = (data.irregular && data.irregular.hasIrregular && data.irregular.forms)
         ? `
-          
-            ⚠️ ${escapeHtml(data.irregular.type || '불규칙 변화 주의')}
-            ${escapeHtml(data.irregular.forms)}
-          
+          <div class="p-3 rounded-xl bg-amber-50 dark:bg-amber-900/30 border border-amber-200 dark:border-amber-800">
+            <p class="text-xs font-extrabold text-amber-800 dark:text-amber-300">⚠️ ${escapeHtml(data.irregular.type || '불규칙 변화 주의')}</p>
+            <p class="text-sm font-bold text-amber-950 dark:text-amber-100 mt-0.5">${escapeHtml(data.irregular.forms)}</p>
+          </div>
         `
         : '';
 
       const relatedHtml = (data.etymology?.relatedWords || []).map(rw => `
-        
-          ${escapeHtml(rw.word)}
-          (${escapeHtml(rw.meaning)})
-        
+        <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white dark:bg-slate-800 border border-violet-200/80 dark:border-violet-800/60 text-xs">
+          <strong class="text-violet-700 dark:text-violet-300">${escapeHtml(rw.word)}</strong>
+          <span class="text-slate-500 dark:text-slate-400">(${escapeHtml(rw.meaning)})</span>
+        </span>
       `).join('');
 
       return `
-        
-          
-            ✨ AI 심층 학습 노트
-            ${isCached ? '저장된 캐시 불러옴' : 'Gemini AI 생성'}
-          
+        <div class="p-4 rounded-2xl bg-violet-50/60 dark:bg-violet-950/30 border border-violet-200/80 dark:border-violet-800/50 text-left flex flex-col gap-3">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-extrabold text-violet-700 dark:text-violet-300">✨ AI 심층 학습 노트</span>
+            <span class="text-[10px] text-slate-400">${isCached ? '저장된 캐시 불러옴' : 'Gemini AI 생성'}</span>
+          </div>
 
           ${irrHtml}
 
-          
-            📖 실생활 예문 & 원어민 듣기
+          <div class="space-y-2">
+            <p class="text-xs font-bold text-slate-600 dark:text-slate-300">📖 실생활 예문 & 원어민 듣기</p>
             ${examplesHtml}
-          
+          </div>
 
           ${data.etymology && data.etymology.breakdown ? `
-            
-              
-                🧬 핵심 어원 · 문자 풀이
-                ${escapeHtml(data.etymology.breakdown)}
-              
+            <div class="p-3 rounded-xl bg-white/80 dark:bg-slate-800/80 border border-violet-100 dark:border-slate-700 space-y-2">
+              <div>
+                <p class="text-xs font-bold text-violet-700 dark:text-violet-300">🧬 핵심 어원 · 문자 풀이</p>
+                <p class="text-xs sm:text-sm text-slate-700 dark:text-slate-200 mt-0.5">${escapeHtml(data.etymology.breakdown)}</p>
+              </div>
               ${relatedHtml ? `
-                
-                  🔗 같은 어원이 사용된 주요 단어
-                  ${relatedHtml}
-                
+                <div>
+                  <p class="text-[11px] font-semibold text-slate-500 mb-1">🔗 같은 어원이 사용된 주요 단어</p>
+                  <div class="flex flex-wrap gap-1.5">${relatedHtml}</div>
+                </div>
               ` : ''}
-            
+            </div>
           ` : ''}
-        
+        </div>
       `;
     }
 
@@ -2035,19 +2035,19 @@ JSON 스키마:
       const fb = document.getElementById('qFeedbackBox');
       fb.classList.remove('hidden');
 
-      const aiBtnHtml = `✨ AI 예문·문법·어원`;
+      const aiBtnHtml = `<button type="button" onclick="triggerQuizAiDeepLearn()" class="px-2.5 py-1.5 rounded-xl bg-violet-600 hover:bg-violet-700 text-white text-xs font-bold transition">✨ AI 예문·문법·어원</button>`;
 
       if (isCorrect) {
         quiz.score++;
         fb.className = 'p-4 rounded-2xl text-sm bg-emerald-50 dark:bg-emerald-900/30 border border-emerald-200 dark:border-emerald-800 text-emerald-800 dark:text-emerald-200';
         fb.innerHTML = `
-          
-            
-              🎉 정답입니다! ${reason ? `(${escapeHtml(reason)})` : ''}
-              ${escapeHtml(item.word)} ${item.reading ? `(${escapeHtml(item.reading)})` : ''} — ${escapeHtml(item.meaning)}
-            
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <p class="font-bold text-base">🎉 정답입니다! ${reason ? `<span class="text-xs font-normal opacity-80">(${escapeHtml(reason)})</span>` : ''}</p>
+              <p class="mt-1"><strong>${escapeHtml(item.word)}</strong> ${item.reading ? `(${escapeHtml(item.reading)})` : ''} — ${escapeHtml(item.meaning)}</p>
+            </div>
             ${aiBtnHtml}
-          
+          </div>
         `;
       } else {
         quiz.wrongItems.push(item);
@@ -2056,18 +2056,18 @@ JSON 스키마:
 
         fb.className = 'p-4 rounded-2xl text-sm bg-rose-50 dark:bg-rose-900/30 border border-rose-200 dark:border-rose-800 text-rose-800 dark:text-rose-200';
         fb.innerHTML = `
-          
-            
-              ❌ 오답입니다
-              입력: ${escapeHtml(userVal)}
-              정답: ${qType === 'SPELLING' ? escapeHtml(item.word) : escapeHtml(item.meaning)}
-              전체: ${escapeHtml(item.word)} ${item.reading ? `(${escapeHtml(item.reading)})` : ''} — ${escapeHtml(item.meaning)}
-            
-            
+          <div class="flex flex-wrap items-start justify-between gap-2">
+            <div>
+              <p class="font-bold text-base">❌ 오답입니다</p>
+              <p class="mt-1">입력: <span class="line-through">${escapeHtml(userVal)}</span></p>
+              <p class="mt-0.5">정답: <strong class="text-base underline">${qType === 'SPELLING' ? escapeHtml(item.word) : escapeHtml(item.meaning)}</strong></p>
+              <p class="text-xs opacity-80 mt-1">전체: ${escapeHtml(item.word)} ${item.reading ? `(${escapeHtml(item.reading)})` : ''} — ${escapeHtml(item.meaning)}</p>
+            </div>
+            <div class="flex flex-col gap-1.5 shrink-0">
               ${aiBtnHtml}
-              ${qType === 'MEANING' ? `정답으로 인정` : ''}
-            
-          
+              ${qType === 'MEANING' ? `<button type="button" onclick="overrideAsCorrect()" class="px-2.5 py-1.5 rounded-xl bg-white dark:bg-slate-800 border border-rose-300 dark:border-rose-700 text-xs font-bold text-rose-700 dark:text-rose-300 hover:bg-rose-100">정답으로 인정</button>` : ''}
+            </div>
+          </div>
         `;
       }
 
@@ -2095,7 +2095,7 @@ JSON 스키마:
 
       const fb = document.getElementById('qFeedbackBox');
       fb.className = 'p-4 rounded-2xl text-sm bg-emerald-50 dark:bg-emerald-900/30 border border-emerald-200 dark:border-emerald-800 text-emerald-800 dark:text-emerald-200';
-      fb.innerHTML = `⭕ 수동으로 정답 인정되었습니다!${escapeHtml(item.word)} — ${escapeHtml(item.meaning)}`;
+      fb.innerHTML = `<p class="font-bold text-base">⭕ 수동으로 정답 인정되었습니다!</p><p class="mt-1"><strong>${escapeHtml(item.word)}</strong> — ${escapeHtml(item.meaning)}</p>`;
     }
 
     function normalizeKorean(str) {
@@ -2160,47 +2160,47 @@ JSON으로만 답하세요: {"correct": true/false, "reason": "15자 이내 짧�
         let lastRes = null;
         testedUnitIds.forEach(uid => { lastRes = advanceUnitSchedule(uid); });
         scheduleMsg = `
-          
-            🧠 에빙하우스 복습 일정 업데이트 완료! (${testedUnitIds.length}개 단원)
-            다음 복습 예정일: ${lastRes.nextDue} (${lastRes.daysToAdd}일 뒤)
-          
+          <div class="p-4 rounded-2xl bg-indigo-50 dark:bg-indigo-900/30 border border-indigo-200 dark:border-indigo-800 text-indigo-800 dark:text-indigo-200 text-xs sm:text-sm">
+            <p class="font-bold">🧠 에빙하우스 복습 일정 업데이트 완료! (${testedUnitIds.length}개 단원)</p>
+            <p class="mt-1">다음 복습 예정일: <strong>${lastRes.nextDue} (${lastRes.daysToAdd}일 뒤)</strong></p>
+          </div>
         `;
       } else {
         scheduleMsg = `
-          
-            정답률 80% 이상 달성 시 다음 복습 단계로 승급합니다.
-            그래도 학습 완료 처리 및 복습 예약
-          
+          <div class="p-4 rounded-2xl bg-amber-50 dark:bg-amber-900/30 border border-amber-200 dark:border-amber-800 text-amber-800 dark:text-amber-200 text-xs sm:text-sm">
+            <p class="font-bold">정답률 80% 이상 달성 시 다음 복습 단계로 승급합니다.</p>
+            <button onclick="manualAdvanceTestedUnits()" class="mt-2 px-3 py-1.5 rounded-xl bg-amber-600 text-white text-xs font-bold">그래도 학습 완료 처리 및 복습 예약</button>
+          </div>
         `;
       }
 
       const wrongListHtml = quiz.wrongItems.length > 0
-        ? `
-            틀린 단어 (${quiz.wrongItems.length}개)
+        ? `<div class="text-left bg-slate-50 dark:bg-slate-900/50 rounded-2xl p-4 max-h-52 overflow-y-auto space-y-1.5 border border-slate-200 dark:border-slate-700">
+            <p class="text-xs font-bold text-rose-500">틀린 단어 (${quiz.wrongItems.length}개)</p>
             ${quiz.wrongItems.map(w => `
-              
-                
-                  ${escapeHtml(w.word)} ${w.reading ? `(${escapeHtml(w.reading)})` : ''}
-                  ${escapeHtml(w.meaning)}
-                
-                ${escapeAttr(w.word)}', '${w.lang}', '${escapeAttr(w.meaning)}')" class="shrink-0 px-2 py-0.5 rounded bg-violet-100 dark:bg-violet-900/50 text-violet-700 dark:text-violet-300 text-[11px] font-bold">✨ AI
-              
+              <div class="flex items-center justify-between gap-2 text-xs sm:text-sm py-1 border-b border-slate-200/50 dark:border-slate-700/50 last:border-0">
+                <div>
+                  <span class="font-bold">${escapeHtml(w.word)}</span> ${w.reading ? `<span class="text-xs text-slate-400">(${escapeHtml(w.reading)})</span>` : ''}
+                  <span class="text-slate-500 ml-1.5">${escapeHtml(w.meaning)}</span>
+                </div>
+                <button onclick="openAiDeepModalForWord('${escapeAttr(w.word)}', '${w.lang}', '${escapeAttr(w.meaning)}')" class="shrink-0 px-2 py-0.5 rounded bg-violet-100 dark:bg-violet-900/50 text-violet-700 dark:text-violet-300 text-[11px] font-bold">✨ AI</button>
+              </div>
             `).join('')}
-          `
+          </div>`
         : '';
 
       sumPanel.innerHTML = `
-        ${passed ? '🏆' : '💪'}
-        테스트 완료 결과
-        
-          ${quiz.score} / ${quiz.questions.length} (${pct}%)
-        
+        <div class="text-4xl">${passed ? '🏆' : '💪'}</div>
+        <h3 class="text-xl sm:text-2xl font-bold">테스트 완료 결과</h3>
+        <div class="text-3xl sm:text-4xl font-extrabold text-indigo-600 dark:text-indigo-400">
+          ${quiz.score} <span class="text-lg font-medium text-slate-400">/ ${quiz.questions.length} (${pct}%)</span>
+        </div>
         ${scheduleMsg}
         ${wrongListHtml}
-        
-          ${quiz.wrongItems.length > 0 ? `틀린 문제만 다시 풀기` : ''}
-          ${quiz.wrongItems.length === 0 ? 'sm:col-span-2' : ''}">테스트 설정으로 돌아가기
-        
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-2">
+          ${quiz.wrongItems.length > 0 ? `<button onclick="retryQuizWrongOnly()" class="py-3 rounded-2xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-sm">틀린 문제만 다시 풀기</button>` : ''}
+          <button onclick="abortQuiz()" class="py-3 rounded-2xl bg-slate-800 dark:bg-slate-600 text-white font-bold text-sm ${quiz.wrongItems.length === 0 ? 'sm:col-span-2' : ''}">테스트 설정으로 돌아가기</button>
+        </div>
       `;
     }
 
@@ -2319,7 +2319,7 @@ JSON으로만 답하세요: {"correct": true/false, "reason": "15자 이내 짧�
     }
 
     function resetAllProgress() {
-      unitProgress = ;
+      unitProgress = {};
       wrongWordIds.clear();
       localStorage.removeItem('vm_unit_progress_v2');
       localStorage.removeItem('vm_wrong_ids');
@@ -2350,11 +2350,11 @@ JSON으로만 답하세요: {"correct": true/false, "reason": "15자 이내 짧�
     }
 
     function escapeHtml(str) {
-      return String(str).replace(/&/g, '&').replace(/, '<').replace(/>/g, '>').replace(/"/g, '"');
+      return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
     }
 
     function escapeAttr(str) {
-      return String(str).replace(/'/g, "\\'").replace(/"/g, '"');
+      return String(str).replace(/'/g, "\\'").replace(/"/g, '&quot;');
     }
   </script>
 </body>
